@@ -51,7 +51,7 @@ export default function Header({ user, onLogout, onNavigate, onShowTokens, curre
             <div className="dropdown" ref={dropdownRef}>
               <button className="btn btn-ghost btn-sm" onClick={() => setDropdownOpen(!dropdownOpen)}
                 style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 12px" }}>
-                <div className="avatar avatar-sm" style={{ background: "var(--accent)", color: "#000" }}>{user.name?.charAt(0)?.toUpperCase()}</div>
+                <div className="avatar avatar-sm" style={{ background: "var(--accent)", color: "var(--text-on-accent)" }}>{user.name?.charAt(0)?.toUpperCase()}</div>
                 <div className="header-user-info">
                   <div className="header-user-name">{user.name}</div>
                   <div className="header-user-role">{user.role}</div>

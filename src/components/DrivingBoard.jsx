@@ -74,7 +74,7 @@ export default function DrivingBoard({ user, sessionId, onExit, onSaveRecording,
             {voiceEnabled ? "MIC ON" : "MIC"}
           </button>
           {onOpenAiCoach && <button className="btn btn-teal btn-sm" onClick={onOpenAiCoach}>AI Coach</button>}
-          <button className="btn btn-sm" onClick={onExit} style={{ background: "var(--danger)", color: "#fff" }}>
+          <button className="btn btn-sm" onClick={onExit} style={{ background: "var(--danger)", color: "var(--text-on-color)" }}>
             End Session <span style={{ fontSize: 10, opacity: 0.6, marginLeft: 6 }}>ESC</span>
           </button>
         </div>

@@ -63,25 +63,25 @@ export default function InstructorDashboard({
             {/* Launch simulator — hero card */}
             <div style={{
               gridRow: "1 / 3", borderRadius: "var(--radius-xl)", padding: 40,
-              background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)",
-              border: "1px solid rgba(255,255,255,0.06)", position: "relative", overflow: "hidden",
+              background: "var(--hero-bg)",
+              border: `1px solid var(--hero-border)`, position: "relative", overflow: "hidden",
               display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 280,
             }}>
               {/* Decorative circles */}
-              <div style={{ position: "absolute", top: -40, right: -40, width: 180, height: 180, borderRadius: "50%", background: "rgba(245,166,35,0.08)", pointerEvents: "none" }} />
-              <div style={{ position: "absolute", bottom: -60, left: -30, width: 200, height: 200, borderRadius: "50%", background: "rgba(45,212,191,0.06)", pointerEvents: "none" }} />
+              <div style={{ position: "absolute", top: -40, right: -40, width: 180, height: 180, borderRadius: "50%", background: "var(--hero-circle)", pointerEvents: "none" }} />
+              <div style={{ position: "absolute", bottom: -60, left: -30, width: 200, height: 200, borderRadius: "50%", background: "var(--teal-subtle)", pointerEvents: "none" }} />
               <div style={{ position: "relative", zIndex: 1 }}>
-                <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 12px", borderRadius: 999, background: "rgba(245,166,35,0.15)", fontSize: 12, fontWeight: 600, color: "#f5a623", marginBottom: 16 }}>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 12px", borderRadius: 999, background: "var(--accent-subtle)", fontSize: 12, fontWeight: 600, color: "var(--accent)", marginBottom: 16 }}>
                   {"\u26A1"} Ready to teach
                 </div>
-                <h2 style={{ fontSize: 28, fontWeight: 800, color: "#fff", marginBottom: 8, letterSpacing: "-0.02em", lineHeight: 1.2 }}>
+                <h2 style={{ fontSize: 28, fontWeight: 800, color: "var(--hero-text)", marginBottom: 8, letterSpacing: "-0.02em", lineHeight: 1.2 }}>
                   Driving Scenario<br />Simulator
                 </h2>
-                <p style={{ color: "rgba(255,255,255,0.5)", fontSize: 15, lineHeight: 1.6, maxWidth: 340 }}>
+                <p style={{ color: "var(--hero-muted)", fontSize: 15, lineHeight: 1.6, maxWidth: 340 }}>
                   Interactive AI-powered board with 9 road scenarios, traffic simulation, and session recording.
                 </p>
               </div>
-              <button className="btn btn-lg" onClick={onLaunch} style={{ background: "#f5a623", color: "#000", fontWeight: 700, alignSelf: "flex-start", position: "relative", zIndex: 1, marginTop: 20, boxShadow: "0 4px 20px rgba(245,166,35,0.3)" }}>
+              <button className="btn btn-primary btn-lg" onClick={onLaunch} style={{ alignSelf: "flex-start", position: "relative", zIndex: 1, marginTop: 20 }}>
                 Start Session &rarr;
               </button>
             </div>
@@ -198,7 +198,7 @@ export default function InstructorDashboard({
                 return (
                   <div key={l.id} className="card">
                     <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 12 }}>
-                      <div className="avatar avatar-md" style={{ background: "var(--accent)", color: "#000" }}>{l.name.charAt(0).toUpperCase()}</div>
+                      <div className="avatar avatar-md" style={{ background: "var(--accent)", color: "var(--text-on-accent)" }}>{l.name.charAt(0).toUpperCase()}</div>
                       <div style={{ flex: 1 }}>
                         <div style={{ fontSize: 14, fontWeight: 600 }}>{l.name}</div>
                         <div style={{ fontSize: 12, color: "var(--muted)" }}>{l.email}</div>

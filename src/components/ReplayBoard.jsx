@@ -73,8 +73,8 @@ export default function ReplayBoard({ recording, user, onExit, onMarkComplete })
           {hasAudio && <span className="badge badge-warn">VOICE</span>}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          {onMarkComplete && <button className="btn btn-sm" onClick={onMarkComplete} style={{ background: "var(--success)", color: "#fff" }}>Mark Complete</button>}
-          <button className="btn btn-sm" onClick={onExit} style={{ background: "var(--danger)", color: "#fff" }}>Exit <span style={{ fontSize: 10, opacity: 0.6, marginLeft: 4 }}>ESC</span></button>
+          {onMarkComplete && <button className="btn btn-sm" onClick={onMarkComplete} style={{ background: "var(--success)", color: "var(--text-on-color)" }}>Mark Complete</button>}
+          <button className="btn btn-sm" onClick={onExit} style={{ background: "var(--danger)", color: "var(--text-on-color)" }}>Exit <span style={{ fontSize: 10, opacity: 0.6, marginLeft: 4 }}>ESC</span></button>
         </div>
       </div>
 

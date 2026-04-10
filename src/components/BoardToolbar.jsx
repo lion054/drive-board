@@ -86,7 +86,7 @@ export default function BoardToolbar({ boardRef, hidden }) {
           {scenarios.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
         </select>
         <button className="dt-btn" onClick={() => { setNightMode(!nightMode); b?.toggleNight(); }}
-          style={btnStyle(nightMode, "100%", { background: nightMode ? "#f1c40f" : "#2c3e50", color: nightMode ? "#333" : "#fff", border: "none" })}>
+          style={btnStyle(nightMode, "100%", { background: nightMode ? "var(--accent)" : "var(--surface)", color: nightMode ? "var(--text-on-accent)" : "var(--text)", border: "none" })}>
           {nightMode ? "Day Mode" : "Night Mode"}
         </button>
       </div>
@@ -96,7 +96,7 @@ export default function BoardToolbar({ boardRef, hidden }) {
         <span style={groupLabel}>AI Traffic</span>
         <div style={rowStyle}>
           <button className="dt-btn" onClick={() => { setTrafficOn(!trafficOn); b?.toggleTraffic(); }}
-            style={btnStyle(false, "50%", { background: trafficOn ? "#27ae60" : "#e74c3c", color: "#fff", border: "none" })}>
+            style={btnStyle(false, "50%", { background: trafficOn ? "var(--success)" : "var(--danger)", color: "var(--text-on-color)", border: "none" })}>
             Traffic: {trafficOn ? "ON" : "OFF"}
           </button>
           <button className="dt-btn" onClick={() => { setFrozen(!frozen); b?.toggleFreeze(); }}
@@ -106,11 +106,11 @@ export default function BoardToolbar({ boardRef, hidden }) {
         </div>
         <button className="dt-btn" onClick={() => b?.stepFrame()} style={btnStyle(false, "100%")}>Step</button>
         <button className="dt-btn" onClick={() => { setAutoSteer(!autoSteer); b?.toggleAutoSteer(); }}
-          style={btnStyle(autoSteer, "100%", { background: autoSteer ? "rgba(41,128,185,.2)" : C.surface })}>
+          style={btnStyle(autoSteer, "100%", { background: autoSteer ? "var(--teal-subtle)" : "var(--surface)" })}>
           Auto-Steer {autoSteer ? "ON" : "OFF"}
         </button>
         <button className="dt-btn" onClick={() => b?.restartTraffic()}
-          style={btnStyle(false, "100%", { background: "#8e44ad", color: "#fff", border: "none" })}>
+          style={btnStyle(false, "100%", { background: "var(--warn)", color: "var(--text-on-color)", border: "none" })}>
           Restart Traffic
         </button>
         <div>
@@ -137,8 +137,8 @@ export default function BoardToolbar({ boardRef, hidden }) {
           Blind Spots {showVision ? "ON" : "OFF"}
         </button>
         <div style={{ display: "flex", gap: 4 }}>
-          <button className="dt-btn" onClick={() => b?.undo()} style={btnStyle(false, "48%", { background: "#f39c12", color: "#fff", border: "none" })}>Undo</button>
-          <button className="dt-btn" onClick={() => b?.clearAll()} style={btnStyle(false, "48%", { background: "#e74c3c", color: "#fff", border: "none" })}>Clear</button>
+          <button className="dt-btn" onClick={() => b?.undo()} style={btnStyle(false, "48%", { background: "var(--warn)", color: "var(--text-on-color)", border: "none" })}>Undo</button>
+          <button className="dt-btn" onClick={() => b?.clearAll()} style={btnStyle(false, "48%", { background: "var(--danger)", color: "var(--text-on-color)", border: "none" })}>Clear</button>
         </div>
       </div>
 
@@ -180,7 +180,7 @@ export default function BoardToolbar({ boardRef, hidden }) {
           const next = b?.viewMode === "2d" ? "3d" : "2d";
           b?.setViewMode(next);
         }}
-          style={btnStyle(false, "100%", { background: `linear-gradient(135deg,${C.teal},${C.tealD})`, color: "#fff", border: "none" })}>
+          style={btnStyle(false, "100%", { background: "var(--teal)", color: "var(--text-on-color)", border: "none" })}>
           {b?.viewMode === "3d" ? "Switch to 2D" : "Switch to 3D"}
         </button>
       </div>
