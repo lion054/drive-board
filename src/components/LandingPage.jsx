@@ -1,15 +1,15 @@
 export default function LandingPage({ onSignIn }) {
   // Unsplash images — free to use, no API key needed for hotlinking
   const img = {
-    hero: "https://images.unsplash.com/photo-1449965408869-ebd13bc9e603?w=1400&q=80&auto=format",
+    hero: "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=1400&q=80&auto=format",
     learner: "https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=600&q=80&auto=format",
     parent: "https://images.unsplash.com/photo-1543269664-56d93c1b41a6?w=600&q=80&auto=format",
     instructor: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=600&q=80&auto=format",
-    simulator: "https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98?w=800&q=80&auto=format",
+    simulator: "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=800&q=80&auto=format",
     route: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&q=80&auto=format",
-    coaching: "https://images.unsplash.com/photo-1531746790095-e5e5de423e77?w=800&q=80&auto=format",
-    test: "https://images.unsplash.com/photo-1549317661-bd32c8ce0afa?w=800&q=80&auto=format",
-    cta: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1400&q=80&auto=format",
+    coaching: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=800&q=80&auto=format",
+    test: "https://images.unsplash.com/photo-1590362891991-f776e747a588?w=800&q=80&auto=format",
+    cta: "https://images.unsplash.com/photo-1502877338535-766e1452684a?w=1400&q=80&auto=format",
   };
 
   return (
