@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Driving Board</title>
+</head>
+<body style="margin:0;padding:0;overflow:hidden;height:100vh;background:#1a252f;">
+<style>
+html, body { height: 100%; }
+.driving-board-container {
+font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+display: flex;
+flex-direction: row;
+align-items: stretch;
+background-color: #1a252f;
+padding: 10px;
+width: 100vw;
+height: 100vh;
+box-sizing: border-box;
+gap: 10px;
+}
+.db-toolbar {
+background: linear-gradient(to bottom, #ffffff, #f0f3f5);
+padding: 12px;
+border-radius: 8px;
+display: flex;
+flex-direction: column;
+gap: 12px;
+width: 220px;
+flex-shrink: 0;
+overflow-y: auto;
+box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+@media (max-width: 900px) {
+  .driving-board-container { flex-direction: column; height: auto; min-height: 100vh; }
+  .db-toolbar { width: 100%; flex-direction: row; flex-wrap: wrap; max-height: none; overflow-y: visible; }
+  .toolbar-group { border-bottom: none; padding-bottom: 5px; width: auto; flex: 1; min-width: 150px; }
+  #scenarioCanvas { width: 100% !important; height: auto !important; aspect-ratio: 3/2; }
+}
+@media (max-width: 600px) {
+  .db-toolbar { padding: 8px; gap: 6px; }
+  .db-btn { font-size: 11px; padding: 6px 8px; }
+  .control-label { font-size: 10px; }
+}
+.db-btn, .db-select, .db-range { 
+padding: 8px 12px; 
+border: 1px solid #dcdcdc; 
+border-radius: 6px; 
+cursor: pointer; 
+background-color: #ffffff; 
+font-size: 13px; 
+font-weight: 600;
+color: #333;
+transition: all 0.2s ease;
+box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+.db-btn:hover { 
+background-color: #f8f9fa; 
+transform: translateY(-1px); 
+box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+}
+.db-select { background-color: #fff; border: 1px solid #ccc; width: 100%; }
+.db-range { padding: 0; cursor: ew-resize; width: 100%; }
+.db-btn.active { 
+background-color: #2980b9; 
+color: white; 
+border: 1px solid #1f6391;
+box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+}
+.db-btn-action { background-color: #f39c12; color: white; border-color: #d68910; }
+.db-btn-action:hover { background-color: #e67e22; }
+.db-btn-danger { background-color: #e74c3c; color: white; border-color: #c0392b; }
+.db-btn-danger:hover { background-color: #c0392b; }
+#scenarioCanvas {
+background-color: #5d6d7e;
+border-radius: 8px;
+cursor: crosshair;
+touch-action: none;
+flex: 1;
+min-width: 0;
+min-height: 0;
+box-shadow: inset 0 0 20px rgba(0,0,0,0.2), 0 10px 20px rgba(0,0,0,0.4);
+}
+.toolbar-group {
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+gap: 8px;
+border-right: none;
+border-bottom: 1px solid #dcdcdc; 
+padding-right: 0;
+padding-bottom: 15px;
+width: 100%;
+}
+.toolbar-group:last-child { border-bottom: none; padding-bottom: 0; }
+.toolbar-row { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; width: 100%; }
+.control-label { 
+font-size: 12px; 
+font-weight: 800;
+color: #2c3e50; 
+text-transform: uppercase; 
+letter-spacing: 0.5px;
+}
+</style>
+<div class="driving-board-container">
+<div class="db-toolbar">
+<div class="toolbar-group"><label class="control-label">Scenario</label>
+<div class="toolbar-row"><select id="bg-select" class="db-select">
+<option selected="selected" value="blank">Interactive Board</option>
+<option value="t-intersect-giveway">T-Intersection (Give Way)</option>
+<option value="t-intersect-stop">T-Intersection (Stop)</option>
+<option value="crossroad-giveway">4-Way Crossroad (Give Way)</option>
+<option value="crossroad-stop">4-Way Crossroad (Stop)</option>
+<option value="roundabout">Single Roundabout</option>
+<option value="roundabout-double">Dual Lane Roundabout</option>
+<option value="highway-merge">Highway Merge</option>
+<option value="slip-lane">Slip Lane</option>
+</select><button id="btn-night" class="db-btn" style="background-color: #2c3e50; color: white; width: 100%;" type="button">🌙 Night Mode</button></div>
+</div>
+<div class="toolbar-group"><label class="control-label">AI Traffic Management</label>
+<div class="toolbar-row"><button id="btn-traffic" class="db-btn active" style="background-color: #27ae60; color: white; border-color: #1e8449; flex-grow: 1;" type="button">🚦 Traffic: ON</button> <button id="btn-freeze" class="db-btn" style="flex-grow: 1;" type="button">⏸️ Freeze</button> <button id="btn-step" class="db-btn" style="background-color: #16a085; color: white; flex-grow: 1;" type="button">⏭️ Step</button> <button id="btn-auto-steer" class="db-btn active" style="width: 100%; background-color: #2980b9; color: white;" type="button">🔄 Auto-Steer Cars</button> <button id="btn-restart" class="db-btn" style="background-color: #8e44ad; color: white; border-color: #732d91; width: 100%;" type="button">🔄 Restart AI Traffic</button>
+<div style="width: 100%; margin-top: 5px;"><span style="font-size: 11px; font-weight: bold; color: #555;">Traffic Speed</span> <input type="range" id="ai-speed" class="db-range" min="0.2" max="2.5" step="0.1" value="1.0"></div>
+</div>
+</div>
+<div class="toolbar-group"><label class="control-label">Trainer Tools</label>
+<div class="toolbar-row"><button class="db-btn active" style="width: 100%;" type="button" data-tool="cursor">🖱️ Pointer</button> <button class="db-btn" style="width: 48%;" type="button" data-tool="car-red">🚗 Red Car</button> <button class="db-btn" style="width: 48%;" type="button" data-tool="car-blue">🚙 Blue Car</button> <button class="db-btn" style="width: 48%;" type="button" data-tool="car-ai">🤖 Auto Car</button> <button class="db-btn" style="width: 48%;" type="button" data-tool="pedestrian">🚶 Pedestrian</button> <button id="btn-vision" class="db-btn" style="width: 100%;" type="button">👁️ Show Blind Spots (Red)</button> <button id="btn-undo" class="db-btn db-btn-action" style="width: 48%;" type="button">↩️ Undo</button> <button id="btn-clear" class="db-btn db-btn-danger" style="width: 48%;" type="button">🗑️ Clear All</button></div>
+</div>
+<div class="toolbar-group"><label class="control-label">Signs &amp; Lights</label>
+<div class="toolbar-row"><button class="db-btn" style="width: 100%;" type="button" data-tool="traffic-light">🚥 Traffic Light</button> <button class="db-btn" style="width: 48%;" type="button" data-tool="stop-sign">🛑 Stop Sign</button> <button class="db-btn" style="width: 48%;" type="button" data-tool="give-way">🔽 Give Way</button> <button class="db-btn" style="width: 100%;" type="button" data-tool="turn-arrow">⤴️ Turn Arrow</button></div>
+</div>
+<div class="toolbar-group"><label class="control-label">Drawing</label>
+<div class="toolbar-row"><button class="db-btn" style="width: 48%;" type="button" data-tool="line-solid">➖ Solid</button> <button class="db-btn" style="width: 48%;" title="Draw paths for AI to follow" type="button" data-tool="line-dotted">➖ Dotted</button> <button class="db-btn" style="width: 100%;" type="button" data-tool="line-double">⹀ Double Line</button><select id="marker-color" class="db-select" style="margin-top: 5px;">
+<option value="#000000">🖊️ Black Marker</option>
+<option value="#c0392b">🖊️ Red Marker</option>
+<option value="#f1c40f">🖊️ Yellow Marker</option>
+<option value="#2980b9">🖊️ Blue Marker</option>
+</select><button class="db-btn" style="width: 48%;" type="button" data-tool="marker">🖍️ Draw</button> <button class="db-btn" style="width: 48%;" type="button" data-tool="text">🔤 Text</button></div>
+</div>
+<div class="toolbar-group"><label class="control-label">Map Settings</label>
+<div class="toolbar-row"><button id="btn-upload" class="db-btn" style="width: 100%;" type="button">🖼️ Upload Custom Map</button> <input type="file" id="map-upload" accept="image/*" style="display: none;"> <button id="btn-flip-h" class="db-btn" style="width: 48%;" type="button">&harr;️ Flip H</button> <button id="btn-flip-v" class="db-btn" style="width: 48%;" type="button">↕️ Flip V</button></div>
+</div>
+</div>
+<canvas id="scenarioCanvas" width="900" height="600"> Your browser does not support the drawing canvas. </canvas></div>
+<p>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+const canvas = document.getElementById('scenarioCanvas');
+const ctx = canvas.getContext('2d');
+let currentTool = 'cursor';
+let currentBg = 'blank'; 
+let currentCarAngle = 0;
+let autoSteerEnabled = true; 
+let trafficEnabled = true;
+let aiFrozen = false;
+let doStepFrames = 0; 
+let showVision = false; 
+let isNightMode = false;
+let isDrawing = false;
+let isDragging = false;
+let draggingItem = null;
+let dragStartX = 0;
+let dragStartY = 0;
+let dragLastAngleX = 0;
+let dragLastAngleY = 0;
+let paths = []; 
+let currentPath = [];
+let activeCrash = null;
+let blinkOn = false;
+let lastBlinkTime = 0;
+let historyStack = [];
+let historyIndex = -1;
+let bgCars = [];
+let customBgImage = new Image();
+let bgFlipH = false;
+let bgFlipV = false;
+const cx = 450, cy = 300;
+// Disclaimer Timer Setup
+let showDisclaimer = true;
+let disclaimerStartTime = Date.now();
+document.getElementById('btn-flip-h').addEventListener('click', () => { bgFlipH = !bgFlipH; });
+document.getElementById('btn-flip-v').addEventListener('click', () => { bgFlipV = !bgFlipV; });
+function normalizeAngle(a) {
+if (!Number.isFinite(a)) return 0;
+let res = a % (Math.PI * 2);
+if (res < 0) res += Math.PI * 2;
+return res;
+}
+function getTrafficLightState() {
+const cycle = Date.now() % 9000;
+if (cycle < 3000) return 'green';
+if (cycle < 6000) return 'yellow';
+return 'red';
+}
+function assignPersonality(car) {
+const traits = ['aggressive', 'cautious', 'normal'];
+car.trait = traits[Math.floor(Math.random() * traits.length)];
+if (car.trait === 'aggressive') { car.sMod = 1.25; car.rMod = 0.8; car.type = ['dark', 'orange'][Math.floor(Math.random() * 2)]; } 
+else if (car.trait === 'cautious') { car.sMod = 0.75; car.rMod = 1.4; car.type = ['teal', 'white'][Math.floor(Math.random() * 2)]; } 
+else { car.sMod = 1.0; car.rMod = 1.0; car.type = ['gray', 'green'][Math.floor(Math.random() * 2)]; }
+return car;
+}
+function createRACar(entryNode, intent, r) {
+let offset = (r === 140) ? 75 : (r === 90 ? 25 : 50); 
+let spawnX = cx, spawnY = cy, dir = 0, outDir = 0;
+let dx_intersect = Math.sqrt(r*r - offset*offset);
+if (entryNode === 'W') { spawnX = -200; spawnY = cy - offset; dir = 0; }
+else if (entryNode === 'E') { spawnX = 1100; spawnY = cy + offset; dir = Math.PI; }
+else if (entryNode === 'N') { spawnX = cx + offset; spawnY = -200; dir = Math.PI/2; }
+else if (entryNode === 'S') { spawnX = cx - offset; spawnY = 800; dir = -Math.PI/2; }
+const exits = { 'W': { left: 'N', straight: 'E', right: 'S' }, 'E': { left: 'S', straight: 'W', right: 'N' }, 'N': { left: 'E', straight: 'S', right: 'W' }, 'S': { left: 'W', straight: 'N', right: 'E' } };
+let exitNode = exits[entryNode][intent];
+if (exitNode === 'W') outDir = Math.PI; else if (exitNode === 'E') outDir = 0; else if (exitNode === 'N') outDir = -Math.PI/2; else if (exitNode === 'S') outDir = Math.PI/2;
+let entryAng = 0, exitAng = 0;
+if(entryNode==='W') entryAng = Math.atan2(-offset, -dx_intersect); if(entryNode==='E') entryAng = Math.atan2(offset, dx_intersect);
+if(entryNode==='N') entryAng = Math.atan2(-dx_intersect, offset); if(entryNode==='S') entryAng = Math.atan2(dx_intersect, -offset);
+if(exitNode==='W') exitAng = Math.atan2(offset, -dx_intersect); if(exitNode==='E') exitAng = Math.atan2(-offset, dx_intersect);
+if(exitNode==='N') exitAng = Math.atan2(-dx_intersect, -offset); if(exitNode==='S') exitAng = Math.atan2(dx_intersect, offset);
+let sweepTotal = normalizeAngle(exitAng - entryAng);
+let initBlinker = 'none';
+if (intent === 'left') initBlinker = 'left'; if (intent === 'right' || intent === 'u-turn') initBlinker = 'right';
+let car = { x: spawnX, y: spawnY, entryNode: entryNode, intent: intent, exitNode: exitNode, radius: r, offset: offset, dx_intersect: dx_intersect, speed: 1.2, maxSpeed: 1.2, state: 'APPROACH', drawAngle: (dir * 180 / Math.PI) + 90, entryAng: normalizeAngle(entryAng), exitAng: normalizeAngle(exitAng), currentAng: 0, sweepTotal: sweepTotal, sweepDone: 0, blinker: initBlinker, isRoundabout: true, dir: dir, outDir: outDir, waitTimer: 0 };
+return assignPersonality(car);
+}
+function createCrossCar(x, y, axis, speed, isYielder, stopLine) {
+let car = { x: x, y: y, axis: axis, speed: speed, maxSpeed: Math.abs(speed), isRoundabout: false, state: 'DRIVING', isYielder: isYielder, stopLine: stopLine, waitTimer: 0, drawAngle: axis === 'x' ? (speed > 0 ? 90 : 270) : (speed > 0 ? 180 : 0) };
+return assignPersonality(car);
+}
+function setupTraffic() {
+bgCars = [];
+if (!trafficEnabled || currentBg === 'custom' || currentBg === 'blank') return;
+if (currentBg === 'highway-merge') { bgCars.push(createCrossCar(500, 700, 'y', -2.5, false, 0)); bgCars.push(createCrossCar(500, 1150, 'y', -2.5, false, 0)); bgCars.push(createCrossCar(600, 900, 'y', -2.5, false, 0)); bgCars.push(createCrossCar(600, 1350, 'y', -2.5, false, 0)); } 
+else if (currentBg.startsWith('t-intersect')) { bgCars.push(createCrossCar(-100, 250, 'x', 1.8, false, 0)); bgCars.push(createCrossCar(-700, 250, 'x', 1.8, false, 0)); bgCars.push(createCrossCar(1000, 350, 'x', -1.8, false, 0)); bgCars.push(createCrossCar(1600, 350, 'x', -1.8, false, 0)); let yCar = createCrossCar(400, 800, 'y', -1.5, true, 420); yCar.intent = 'left'; yCar.blinker = 'left'; bgCars.push(yCar); } 
+else if (currentBg.startsWith('crossroad')) { bgCars.push(createCrossCar(-50, 250, 'x', 1.8, false, 0)); bgCars.push(createCrossCar(-650, 250, 'x', 1.8, false, 0)); bgCars.push(createCrossCar(950, 350, 'x', -1.8, false, 0)); bgCars.push(createCrossCar(1550, 350, 'x', -1.8, false, 0)); } 
+else if (currentBg === 'roundabout') { bgCars.push(createRACar('S', 'straight', 115)); bgCars.push(createRACar('E', 'left', 115)); bgCars.push(createRACar('W', 'right', 115)); } 
+else if (currentBg === 'roundabout-double') { bgCars.push(createRACar('S', 'left', 140)); bgCars.push(createRACar('S', 'right', 90)); bgCars.push(createRACar('N', 'straight', 140)); bgCars.push(createRACar('W', 'straight', 140)); bgCars.push(createRACar('E', 'right', 90)); }
+}
+document.getElementById('bg-select').addEventListener('change', function() { currentBg = this.value; setupTraffic(); emitAction('bg_change', { currentBg: currentBg }); });
+document.getElementById('btn-upload').addEventListener('click', function() { document.getElementById('map-upload').click(); });
+document.getElementById('map-upload').addEventListener('change', function(e) { const file = e.target.files[0]; if (file) { const reader = new FileReader(); reader.onload = function(event) { customBgImage.onload = function() { currentBg = 'custom'; document.getElementById('bg-select').value = 'blank'; setupTraffic(); }; customBgImage.src = event.target.result; }; reader.readAsDataURL(file); e.target.value = ''; } });
+document.getElementById('btn-restart').addEventListener('click', function() { setupTraffic(); paths.forEach(p => { if (p.tool === 'car-ai') { p.state = 'DRIVING'; p.waitTimer = 0; p.signCooldown = 0; p.targetPath = null; p.waypointIndex = -1; } }); });
+document.getElementById('btn-night').addEventListener('click', function() { isNightMode = !isNightMode; if (isNightMode) { this.classList.add('active'); this.style.backgroundColor = '#f1c40f'; this.style.color = '#333'; this.innerText = '☀️ Day Mode'; } else { this.classList.remove('active'); this.style.backgroundColor = '#2c3e50'; this.style.color = 'white'; this.innerText = '🌙 Night Mode'; } emitAction('night_toggle', { isNightMode: isNightMode }); });
+document.getElementById('btn-traffic').addEventListener('click', function() { trafficEnabled = !trafficEnabled; if (trafficEnabled) { this.classList.add('active'); this.style.backgroundColor = '#27ae60'; this.style.borderColor = '#1e8449'; this.innerText = '🚦 Traffic: ON'; } else { this.classList.remove('active'); this.style.backgroundColor = '#e74c3c'; this.style.borderColor = '#c0392b'; this.innerText = '🚦 Traffic: OFF'; } setupTraffic(); emitAction('traffic_toggle', { trafficEnabled: trafficEnabled }); });
+document.getElementById('btn-freeze').addEventListener('click', function() { aiFrozen = !aiFrozen; if (aiFrozen) { this.classList.add('active'); this.innerText = '▶️ Resume'; this.style.backgroundColor = '#f39c12'; this.style.borderColor = '#d68910'; this.style.color = 'white'; } else { this.classList.remove('active'); this.innerText = '⏸️ Freeze'; this.style.backgroundColor = ''; this.style.borderColor = ''; this.style.color = ''; } });
+document.getElementById('btn-step').addEventListener('click', function() { if (aiFrozen) doStepFrames = 15; });
+document.getElementById('btn-vision').addEventListener('click', function() { showVision = !showVision; if (showVision) { this.classList.add('active'); this.style.backgroundColor = '#e67e22'; this.style.borderColor = '#d35400'; this.style.color = 'white'; } else { this.classList.remove('active'); this.style.backgroundColor = ''; this.style.borderColor = ''; this.style.color = ''; } redrawAll(); });
+function emitAction(actionType, detail) {
+  try { window.parent.postMessage({ type: 'BOARD_ACTION', payload: { action: actionType, detail: detail || null, timestamp: Date.now() }}, '*'); } catch(e) {}
+}
+function saveState() { const snapshot = JSON.parse(JSON.stringify(paths)); if (historyIndex < historyStack.length - 1) historyStack = historyStack.slice(0, historyIndex + 1); historyStack.push(snapshot); historyIndex++; emitAction('state_change', { paths: snapshot }); }
+function drawRoundedRect(context, x, y, width, height, radius) { context.beginPath(); context.moveTo(x + radius, y); context.lineTo(x + width - radius, y); context.quadraticCurveTo(x + width, y, x + width, y + radius); context.lineTo(x + width, y + height - radius); context.quadraticCurveTo(x + width, y + height, x + width - radius, y + height); context.lineTo(x + radius, y + height); context.quadraticCurveTo(x, y + height, x, y + height - radius); context.lineTo(x, y + radius); context.quadraticCurveTo(x, y, x + radius, y); context.closePath(); }
+function drawOrientedGiveWay(context, x, y, angle) { context.save(); context.translate(x, y); context.rotate(angle); setShadows(true); const size = 12; context.beginPath(); context.moveTo(-size, -size); context.lineTo(size, -size); context.lineTo(0, size); context.closePath(); context.fillStyle = 'white'; context.fill(); context.lineWidth = 3; context.strokeStyle = '#c0392b'; context.stroke(); context.restore(); }
+function drawOrientedStopSign(context, x, y, angle) { context.save(); context.translate(x, y); context.rotate(angle); setShadows(true); const size = 12; context.fillStyle = '#c0392b'; context.beginPath(); for (let i = 0; i <= 8; i++) { const a = (i * Math.PI / 4) + (Math.PI / 8); const px = size * Math.cos(a); const py = size * Math.sin(a); if (i === 0) context.moveTo(px, py); else context.lineTo(px, py); } context.fill(); context.lineWidth = 1.5; context.strokeStyle = '#ecf0f1'; context.stroke(); context.fillStyle = 'white'; context.font = 'bold 7px Arial'; context.textAlign = 'center'; context.textBaseline = 'middle'; context.fillText('STOP', 0, 0); context.restore(); }
+function drawTurnArrow(context, x, y, angle) { context.save(); context.translate(x, y); context.rotate(angle); setShadows(true); context.fillStyle = '#f1c40f'; context.beginPath(); context.moveTo(0, -15); context.lineTo(15, 0); context.lineTo(5, 0); context.lineTo(5, 15); context.lineTo(-5, 15); context.lineTo(-5, 0); context.lineTo(-15, 0); context.closePath(); context.fill(); context.lineWidth = 1; context.strokeStyle = '#d68910'; context.stroke(); context.restore(); }
+const toolButtons = document.querySelectorAll('.db-btn[data-tool]'); toolButtons.forEach(btn => { btn.addEventListener('click', function() { currentTool = this.getAttribute('data-tool'); toolButtons.forEach(b => b.classList.remove('active')); this.classList.add('active'); }); });
+const autoSteerBtn = document.getElementById('btn-auto-steer'); autoSteerBtn.addEventListener('click', function() { autoSteerEnabled = !autoSteerEnabled; if (autoSteerEnabled) { this.classList.add('active'); this.style.backgroundColor = '#2980b9'; this.style.color = 'white'; } else { this.classList.remove('active'); this.style.backgroundColor = '#e0e0e0'; this.style.color = '#333'; } });
+document.getElementById('btn-undo').addEventListener('click', () => { if (historyIndex > 0) { historyIndex--; paths = JSON.parse(JSON.stringify(historyStack[historyIndex])); } else if (historyIndex === 0) { historyIndex = -1; paths = []; } });
+document.getElementById('btn-clear').addEventListener('click', () => { paths = []; saveState(); });
+function getPos(e) { const rect = canvas.getBoundingClientRect(); const scaleX = canvas.width / rect.width; const scaleY = canvas.height / rect.height; if (e.touches && e.touches.length > 0) return { x: (e.touches[0].clientX - rect.left) * scaleX, y: (e.touches[0].clientY - rect.top) * scaleY }; return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY }; }
+function isPointInItem(px, py, item) { if (!item.tool) return false; if (item.tool.startsWith('car')) { const angleRad = -item.angle * Math.PI / 180; const rx = (px - item.x) * Math.cos(angleRad) - (py - item.y) * Math.sin(angleRad); const ry = (px - item.x) * Math.sin(angleRad) + (py - item.y) * Math.cos(angleRad); return (rx >= -15 && rx <= 15 && ry >= -25 && ry <= 25); } else if (item.tool === 'pedestrian') return ((px - item.x)**2 + (py - item.y)**2) <= 150; else if (item.tool === 'stop-sign' || item.tool === 'give-way' || item.tool === 'turn-arrow') return ((px - item.x)**2 + (py - item.y)**2) <= 400; else if (item.tool && item.tool.startsWith('traffic-light')) return (px >= item.x - 20 && px <= item.x + 20 && py >= item.y - 30 && py <= item.y + 30); else if (item.tool === 'text') return ((px - item.x)**2 + (py - item.y)**2) <= 600; return false; }
+function startAction(e) { e.preventDefault(); const pos = getPos(e); if (currentTool === 'text') { let userText = prompt("Enter text for this marker:"); if (userText) { let color = document.getElementById('marker-color').value; paths.push({ tool: 'text', x: pos.x, y: pos.y, text: userText, color: color, angle: 0 }); saveState(); } currentTool = 'cursor'; toolButtons.forEach(b => b.classList.remove('active')); document.querySelector('.db-btn[data-tool="cursor"]').classList.add('active'); return; } let clickedItemIndex = -1; for (let i = paths.length - 1; i >= 0; i--) { if (isPointInItem(pos.x, pos.y, paths[i])) { clickedItemIndex = i; break; } } if (clickedItemIndex !== -1) { isDragging = true; draggingItem = paths[clickedItemIndex]; dragStartX = draggingItem.x; dragStartY = draggingItem.y; dragLastAngleX = draggingItem.x; dragLastAngleY = draggingItem.y; paths.splice(clickedItemIndex, 1); paths.push(draggingItem); return; } const placementTools = ['car-red', 'car-blue', 'car-ai', 'pedestrian', 'stop-sign', 'give-way', 'traffic-light', 'turn-arrow']; if (placementTools.includes(currentTool)) { let baseAngle = (currentCarAngle !== undefined) ? currentCarAngle : 0; let newItem = { tool: currentTool, x: pos.x, y: pos.y, angle: baseAngle, blinker: 'none' }; if (currentTool === 'car-ai') { newItem.speed = 1.8; newItem.state = 'DRIVING'; newItem.waitTimer = 0; newItem.signCooldown = 0; newItem.waypointIndex = -1; newItem.targetPath = null; newItem.rMod = 1.0; newItem.sMod = 1.0; } if (currentTool === 'turn-arrow' || currentTool === 'pedestrian' || currentTool.startsWith('traffic-light')) { newItem.angle = 0; } paths.push(newItem); saveState(); currentTool = 'cursor'; toolButtons.forEach(b => b.classList.remove('active')); document.querySelector('.db-btn[data-tool="cursor"]').classList.add('active'); return; } if (currentTool === 'cursor') return; isDrawing = true; currentPath = [pos]; if (currentTool.startsWith('line-')) currentPath.push(pos); }
+function moveAction(e) { e.preventDefault(); const pos = getPos(e); if (isDragging && draggingItem) { if (autoSteerEnabled && draggingItem.tool && (draggingItem.tool.startsWith('car') || draggingItem.tool === 'turn-arrow' || draggingItem.tool === 'pedestrian')) { const dxAngle = pos.x - dragLastAngleX; const dyAngle = pos.y - dragLastAngleY; if (Math.hypot(dxAngle, dyAngle) > 4) { draggingItem.angle = (Math.atan2(dyAngle, dxAngle) * 180 / Math.PI) + 90; dragLastAngleX = pos.x; dragLastAngleY = pos.y; } } draggingItem.x = pos.x; draggingItem.y = pos.y; if (draggingItem.tool && draggingItem.tool.startsWith('car')) { for (let p of paths) { if (p !== draggingItem && p.tool && p.tool.startsWith('car')) { if (Math.hypot(p.x - draggingItem.x, p.y - draggingItem.y) < 42) { activeCrash = { x: (p.x + draggingItem.x)/2, y: (p.y + draggingItem.y)/2, time: Date.now() }; } } } if (trafficEnabled) { for (let bgCar of bgCars) { if (Math.hypot(bgCar.x - draggingItem.x, bgCar.y - draggingItem.y) < 42) { activeCrash = { x: (bgCar.x + draggingItem.x)/2, y: (bgCar.y + draggingItem.y)/2, time: Date.now() }; } } } } return; } if (!isDrawing) return; if (currentTool.startsWith('line-')) currentPath[1] = pos; else currentPath.push(pos); }
+function endAction(e) { if (isDragging) { const dist = Math.hypot(draggingItem.x - dragStartX, draggingItem.y - dragStartY); if (dist < 5 && draggingItem.tool) { if (draggingItem.tool.startsWith('car') && draggingItem.tool !== 'car-ai') { if (draggingItem.blinker === 'none' || !draggingItem.blinker) draggingItem.blinker = 'left'; else if (draggingItem.blinker === 'left') draggingItem.blinker = 'right'; else draggingItem.blinker = 'none'; } else if (draggingItem.tool && draggingItem.tool.startsWith('traffic-light')) { draggingItem.angle = ((draggingItem.angle || 0) + 90) % 360; } } isDragging = false; draggingItem = null; saveState(); } else if (isDrawing && currentPath.length > 0) { let newPathItem = { tool: currentTool, points: currentPath }; if (currentTool === 'marker') { newPathItem.color = document.getElementById('marker-color').value; } paths.push(newPathItem); saveState(); } isDrawing = false; currentPath = []; }
+canvas.addEventListener('mousedown', startAction); canvas.addEventListener('mousemove', moveAction); window.addEventListener('mouseup', endAction); canvas.addEventListener('touchstart', startAction, { passive: false }); canvas.addEventListener('touchmove', moveAction, { passive: false }); window.addEventListener('touchend', endAction);
+function setShadows(on) { if (on) { ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'; ctx.shadowBlur = 8; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 6; } else { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0; } }
+function drawHeadlights(x, y, angle) { if (!isNightMode) return; ctx.save(); ctx.translate(x, y); ctx.rotate(angle * Math.PI / 180); ctx.globalCompositeOperation = 'screen'; let grad = ctx.createLinearGradient(0, -22, 0, -180); grad.addColorStop(0, 'rgba(255, 255, 200, 0.6)'); grad.addColorStop(1, 'rgba(255, 255, 200, 0)'); ctx.fillStyle = grad; ctx.beginPath(); ctx.moveTo(-10, -22); ctx.lineTo(-60, -180); ctx.lineTo(60, -180); ctx.lineTo(10, -22); ctx.fill(); ctx.restore(); }
+function drawArrow(x, y, angle, type) { ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.fillStyle = 'white'; ctx.beginPath(); ctx.rect(-2, -15, 4, 30); ctx.fill(); ctx.beginPath(); ctx.moveTo(-6, -15); ctx.lineTo(6, -15); ctx.lineTo(0, -25); ctx.closePath(); ctx.fill(); if (type === 'straight-left') { ctx.beginPath(); ctx.rect(-12, -5, 12, 4); ctx.fill(); ctx.beginPath(); ctx.moveTo(-12, -1); ctx.lineTo(-12, -9); ctx.lineTo(-20, -3); ctx.closePath(); ctx.fill(); } else if (type === 'straight-right') { ctx.beginPath(); ctx.rect(0, -5, 12, 4); ctx.fill(); ctx.beginPath(); ctx.moveTo(12, -1); ctx.lineTo(12, -9); ctx.lineTo(20, -3); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+function drawDoubleSolid(x1, y1, x2, y2, isVert) { ctx.save(); ctx.setLineDash([]); ctx.lineWidth = 1.5; ctx.strokeStyle = 'white'; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); if(isVert) { ctx.beginPath(); ctx.moveTo(x1+4, y1); ctx.lineTo(x2+4, y2); ctx.stroke(); } else { ctx.beginPath(); ctx.moveTo(x1, y1+4); ctx.lineTo(x2, y2+4); ctx.stroke(); } ctx.restore(); }
+function drawDashed(x1, y1, x2, y2) { ctx.save(); ctx.strokeStyle = 'white'; ctx.lineWidth = 2; ctx.setLineDash([8, 12]); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore(); }
+function drawCarBody(c1, c2, c3, blinker) {
+  const w = 26, h = 48, sx = -w/2, sy = -h/2;
+  // Shadow underneath
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.beginPath(); ctx.ellipse(0, 2, w/2 + 2, h/2 + 1, 0, 0, Math.PI*2); ctx.fill();
+  // Main body with curved shape
+  const grad = ctx.createLinearGradient(sx, sy, sx + w, sy);
+  grad.addColorStop(0, c1); grad.addColorStop(0.5, c2); grad.addColorStop(1, c3);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(sx + 4, sy); ctx.lineTo(sx + w - 4, sy);
+  ctx.quadraticCurveTo(sx + w, sy, sx + w, sy + 4);
+  ctx.lineTo(sx + w, sy + h - 4);
+  ctx.quadraticCurveTo(sx + w, sy + h, sx + w - 4, sy + h);
+  ctx.lineTo(sx + 4, sy + h);
+  ctx.quadraticCurveTo(sx, sy + h, sx, sy + h - 4);
+  ctx.lineTo(sx, sy + 4);
+  ctx.quadraticCurveTo(sx, sy, sx + 4, sy);
+  ctx.fill();
+  // Body line (side trim)
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(sx + 1, sy + h * 0.45); ctx.lineTo(sx + w - 1, sy + h * 0.45); ctx.stroke();
+  // Wheels (4 corners)
+  ctx.fillStyle = '#1a1a1a';
+  drawRoundedRect(ctx, sx - 2, sy + 4, 5, 10, 2); ctx.fill(); // FL
+  drawRoundedRect(ctx, sx + w - 3, sy + 4, 5, 10, 2); ctx.fill(); // FR
+  drawRoundedRect(ctx, sx - 2, sy + h - 14, 5, 10, 2); ctx.fill(); // RL
+  drawRoundedRect(ctx, sx + w - 3, sy + h - 14, 5, 10, 2); ctx.fill(); // RR
+  // Wheel rims
+  ctx.fillStyle = '#555';
+  ctx.fillRect(sx - 1, sy + 6, 3, 6);
+  ctx.fillRect(sx + w - 2, sy + 6, 3, 6);
+  ctx.fillRect(sx - 1, sy + h - 12, 3, 6);
+  ctx.fillRect(sx + w - 2, sy + h - 12, 3, 6);
+  // Windshield (front)
+  ctx.fillStyle = 'rgba(180, 220, 255, 0.7)';
+  ctx.beginPath();
+  ctx.moveTo(sx + 4, sy + 5);
+  ctx.lineTo(sx + w - 4, sy + 5);
+  ctx.lineTo(sx + w - 3, sy + 16);
+  ctx.lineTo(sx + 3, sy + 16);
+  ctx.closePath(); ctx.fill();
+  // Windshield frame
+  ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 0.8;
+  ctx.beginPath(); ctx.moveTo(sx + 4, sy + 5); ctx.lineTo(sx + w - 4, sy + 5); ctx.lineTo(sx + w - 3, sy + 16); ctx.lineTo(sx + 3, sy + 16); ctx.closePath(); ctx.stroke();
+  // A-pillar
+  ctx.beginPath(); ctx.moveTo(sx + w/2, sy + 5); ctx.lineTo(sx + w/2, sy + 16); ctx.stroke();
+  // Rear window
+  ctx.fillStyle = 'rgba(180, 220, 255, 0.5)';
+  ctx.beginPath();
+  ctx.moveTo(sx + 5, sy + h - 6);
+  ctx.lineTo(sx + w - 5, sy + h - 6);
+  ctx.lineTo(sx + w - 4, sy + h - 14);
+  ctx.lineTo(sx + 4, sy + h - 14);
+  ctx.closePath(); ctx.fill();
+  // Headlights (white)
+  ctx.fillStyle = 'rgba(255,255,240,0.95)';
+  ctx.beginPath(); ctx.ellipse(sx + 5, sy + 1, 3, 2, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(sx + w - 5, sy + 1, 3, 2, 0, 0, Math.PI*2); ctx.fill();
+  // Taillights (red)
+  ctx.fillStyle = 'rgba(220,40,40,0.9)';
+  ctx.beginPath(); ctx.ellipse(sx + 4, sy + h - 1, 3, 2, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(sx + w - 4, sy + h - 1, 3, 2, 0, 0, Math.PI*2); ctx.fill();
+  // Blinkers
+  if (blinkOn && blinker && blinker !== 'none') {
+    ctx.fillStyle = '#f39c12'; ctx.shadowColor = '#f1c40f'; ctx.shadowBlur = 10;
+    if (blinker === 'left') {
+      ctx.beginPath(); ctx.arc(sx + 2, sy + 2, 2.5, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx + 2, sy + h - 2, 2.5, 0, Math.PI*2); ctx.fill();
+    } else if (blinker === 'right') {
+      ctx.beginPath(); ctx.arc(sx + w - 2, sy + 2, 2.5, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx + w - 2, sy + h - 2, 2.5, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+  }
+}
+function drawAnimatedBgCar(car) { drawHeadlights(car.x, car.y, car.drawAngle); ctx.save(); ctx.translate(car.x, car.y); ctx.rotate(car.drawAngle * Math.PI / 180); let c1, c2, c3; if (car.type === 'gray') { c1='#7f8c8d'; c2='#95a5a6'; c3='#6b7b8d'; } else if (car.type === 'green') { c1='#1e8449'; c2='#27ae60'; c3='#1e8449'; } else if (car.type === 'teal') { c1='#0e6655'; c2='#1abc9c'; c3='#0e6655'; } else if (car.type === 'white') { c1='#d5d8dc'; c2='#ecf0f1'; c3='#bdc3c7'; } else if (car.type === 'dark') { c1='#1c2833'; c2='#2c3e50'; c3='#1a252f'; } else if (car.type === 'orange') { c1='#d35400'; c2='#e67e22'; c3='#d35400'; } else { c1='#7f8c8d'; c2='#95a5a6'; c3='#6b7b8d'; } drawCarBody(c1, c2, c3, car.blinker); ctx.restore(); }
+function drawBackground() { setShadows(false); if (currentBg === 'custom' && customBgImage.src) { ctx.save(); ctx.translate(bgFlipH ? canvas.width : 0, bgFlipV ? canvas.height : 0); ctx.scale(bgFlipH ? -1 : 1, bgFlipV ? -1 : 1); ctx.drawImage(customBgImage, 0, 0, canvas.width, canvas.height); ctx.restore(); if (isNightMode) { ctx.fillStyle = 'rgba(10, 15, 30, 0.75)'; ctx.fillRect(0, 0, canvas.width, canvas.height); } return; } ctx.fillStyle = '#5d6d7e'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#2c3e50'; if (currentBg.startsWith('t-intersect')) { ctx.fillRect(0, 200, 900, 200); ctx.fillRect(350, 400, 200, 200); drawDashed(0, 300, 900, 300); ctx.strokeStyle = 'white'; ctx.lineWidth = 2; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(450, 400); ctx.lineTo(450, 600); ctx.stroke(); if (currentBg === 't-intersect-giveway') { ctx.strokeStyle = 'white'; ctx.lineWidth = 4; ctx.setLineDash([8, 8]); ctx.beginPath(); ctx.moveTo(350, 400); ctx.lineTo(450, 400); ctx.stroke(); ctx.setLineDash([]); drawOrientedGiveWay(ctx, 330, 420, 0); } else if (currentBg === 't-intersect-stop') { ctx.strokeStyle = 'white'; ctx.lineWidth = 6; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(350, 400); ctx.lineTo(450, 400); ctx.stroke(); drawOrientedStopSign(ctx, 330, 420, 0); } } else if (currentBg.startsWith('crossroad')) { ctx.fillRect(0, 200, 900, 200); ctx.fillRect(350, 0, 200, 600); drawDashed(0, 300, 350, 300); drawDashed(550, 300, 900, 300); ctx.strokeStyle = 'white'; ctx.lineWidth = 2; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(450, 0); ctx.lineTo(450, 200); ctx.stroke(); ctx.beginPath(); ctx.moveTo(450, 400); ctx.lineTo(450, 600); ctx.stroke(); if (currentBg === 'crossroad-giveway') { ctx.strokeStyle = 'white'; ctx.lineWidth = 4; ctx.setLineDash([8, 8]); ctx.beginPath(); ctx.moveTo(350, 400); ctx.lineTo(450, 400); ctx.stroke(); ctx.beginPath(); ctx.moveTo(450, 200); ctx.lineTo(550, 200); ctx.stroke(); ctx.setLineDash([]); drawOrientedGiveWay(ctx, 330, 420, 0); drawOrientedGiveWay(ctx, 570, 180, Math.PI); } else if (currentBg === 'crossroad-stop') { ctx.strokeStyle = 'white'; ctx.lineWidth = 6; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(350, 400); ctx.lineTo(450, 400); ctx.stroke(); ctx.beginPath(); ctx.moveTo(450, 200); ctx.lineTo(550, 200); ctx.stroke(); drawOrientedStopSign(ctx, 330, 420, 0); drawOrientedStopSign(ctx, 570, 180, Math.PI); } } else if (currentBg === 'roundabout') { ctx.beginPath(); ctx.moveTo(0, 225); ctx.lineTo(290, 225); ctx.quadraticCurveTo(375, 225, 375, 140); ctx.lineTo(375, 0); ctx.lineTo(525, 0); ctx.lineTo(525, 140); ctx.quadraticCurveTo(525, 225, 610, 225); ctx.lineTo(900, 225); ctx.lineTo(900, 375); ctx.lineTo(610, 375); ctx.quadraticCurveTo(525, 375, 525, 460); ctx.lineTo(525, 600); ctx.lineTo(375, 600); ctx.lineTo(375, 460); ctx.quadraticCurveTo(375, 375, 290, 375); ctx.lineTo(0, 375); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.arc(450, 300, 160, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#5d6d7e'; ctx.beginPath(); ctx.arc(450, 300, 70, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = 4; ctx.setLineDash([]); ctx.beginPath(); ctx.arc(450, 300, 72, 0, Math.PI * 2); ctx.stroke(); drawDashed(0, 300, 200, 300); drawDoubleSolid(200, 298, 290, 298, false); drawDashed(700, 300, 900, 300); drawDoubleSolid(610, 298, 700, 298, false); drawDashed(450, 0, 450, 80); drawDoubleSolid(448, 80, 448, 140, true); drawDashed(450, 520, 450, 600); drawDoubleSolid(448, 460, 448, 520, true); ctx.strokeStyle = 'white'; ctx.lineWidth = 4; ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.moveTo(450, 140); ctx.lineTo(525, 140); ctx.stroke(); ctx.beginPath(); ctx.moveTo(375, 460); ctx.lineTo(450, 460); ctx.stroke(); ctx.beginPath(); ctx.moveTo(290, 225); ctx.lineTo(290, 300); ctx.stroke(); ctx.beginPath(); ctx.moveTo(610, 300); ctx.lineTo(610, 375); ctx.stroke(); ctx.setLineDash([]); drawOrientedGiveWay(ctx, 270, 205, Math.PI/2); drawOrientedGiveWay(ctx, 630, 395, -Math.PI/2); drawOrientedGiveWay(ctx, 545, 120, Math.PI); drawOrientedGiveWay(ctx, 355, 480, 0); } else if (currentBg === 'roundabout-double') { ctx.beginPath(); ctx.moveTo(0, 200); ctx.lineTo(280, 200); ctx.quadraticCurveTo(350, 200, 350, 130); ctx.lineTo(350, 0); ctx.lineTo(550, 0); ctx.lineTo(550, 130); ctx.quadraticCurveTo(550, 200, 620, 200); ctx.lineTo(900, 200); ctx.lineTo(900, 400); ctx.lineTo(620, 400); ctx.quadraticCurveTo(550, 400, 550, 470); ctx.lineTo(550, 600); ctx.lineTo(350, 600); ctx.lineTo(350, 470); ctx.quadraticCurveTo(350, 400, 280, 400); ctx.lineTo(0, 400); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.arc(450, 300, 160, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#5d6d7e'; ctx.beginPath(); ctx.arc(450, 300, 70, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = 'white'; ctx.lineCap = 'butt'; ctx.lineWidth = 2; ctx.setLineDash([8, 12]); ctx.beginPath(); ctx.arc(450, 300, 115, 0, Math.PI * 2); ctx.stroke(); drawDashed(0, 250, 275, 250); drawDashed(0, 350, 270, 350); drawDashed(0, 300, 200, 300); drawDoubleSolid(200, 298, 285, 298, false); drawDashed(625, 350, 900, 350); drawDashed(630, 250, 900, 250); drawDashed(700, 300, 900, 300); drawDoubleSolid(615, 298, 700, 298, false); drawDashed(500, 0, 500, 125); drawDashed(400, 0, 400, 130); drawDashed(450, 0, 450, 80); drawDoubleSolid(448, 80, 448, 135, true); drawDashed(400, 470, 400, 600); drawDashed(500, 475, 500, 600); drawDashed(450, 520, 450, 600); drawDoubleSolid(448, 465, 448, 520, true); ctx.setLineDash([6, 8]); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(450, 300, 160, Math.PI, 3.70); ctx.stroke(); ctx.beginPath(); ctx.arc(450, 300, 160, -Math.PI/2, -1.01); ctx.stroke(); ctx.beginPath(); ctx.arc(450, 300, 160, 0, 0.56); ctx.stroke(); ctx.beginPath(); ctx.arc(450, 300, 160, Math.PI/2, Math.PI/2 + 0.56); ctx.stroke(); ctx.setLineDash([]); drawArrow(200, 225, Math.PI/2, 'straight-left'); drawArrow(200, 275, Math.PI/2, 'straight-right'); drawArrow(700, 375, -Math.PI/2, 'straight-left'); drawArrow(700, 325, -Math.PI/2, 'straight-right'); drawArrow(525, 100, Math.PI, 'straight-left'); drawArrow(475, 100, Math.PI, 'straight-right'); drawArrow(375, 500, 0, 'straight-left'); drawArrow(425, 500, 0, 'straight-right'); drawOrientedGiveWay(ctx, 260, 180, Math.PI/2); drawOrientedGiveWay(ctx, 640, 420, -Math.PI/2); drawOrientedGiveWay(ctx, 570, 110, Math.PI); drawOrientedGiveWay(ctx, 330, 490, 0); } else if (currentBg === 'highway-merge') { ctx.beginPath(); ctx.moveTo(650, 0); ctx.lineTo(650, 600); ctx.lineTo(450, 600); ctx.lineTo(450, 400); ctx.bezierCurveTo(450, 500, 250, 500, 250, 600); ctx.lineTo(150, 600); ctx.bezierCurveTo(150, 500, 350, 500, 350, 400); ctx.lineTo(350, 200); ctx.bezierCurveTo(350, 100, 450, 150, 450, 50); ctx.lineTo(450, 0); ctx.closePath(); ctx.fill(); ctx.save(); ctx.beginPath(); ctx.moveTo(450, 400); ctx.lineTo(450, 600); ctx.lineTo(250, 600); ctx.bezierCurveTo(250, 500, 450, 500, 450, 400); ctx.clip(); ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 3; for(let i = 400; i < 650; i += 20) { ctx.beginPath(); ctx.moveTo(450, i); ctx.lineTo(200, i + 150); ctx.stroke(); } ctx.restore(); ctx.strokeStyle = 'white'; ctx.lineWidth = 4; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(650, 0); ctx.lineTo(650, 600); ctx.stroke(); ctx.beginPath(); ctx.moveTo(450, 0); ctx.lineTo(450, 50); ctx.stroke(); ctx.beginPath(); ctx.moveTo(450, 400); ctx.lineTo(450, 600); ctx.stroke(); ctx.beginPath(); ctx.moveTo(450, 400); ctx.bezierCurveTo(450, 500, 250, 500, 250, 600); ctx.stroke(); ctx.beginPath(); ctx.moveTo(350, 400); ctx.bezierCurveTo(350, 500, 150, 500, 150, 600); ctx.stroke(); ctx.beginPath(); ctx.moveTo(350, 400); ctx.lineTo(350, 200); ctx.stroke(); ctx.beginPath(); ctx.moveTo(350, 200); ctx.bezierCurveTo(350, 100, 450, 150, 450, 50); ctx.stroke(); drawDashed(550, 0, 550, 600); ctx.strokeStyle = 'white'; ctx.lineWidth = 4; ctx.setLineDash([8, 12]); ctx.beginPath(); ctx.moveTo(450, 400); ctx.lineTo(450, 50); ctx.stroke(); ctx.setLineDash([]); drawArrow(500, 500, 0, 'straight'); drawArrow(600, 500, 0, 'straight'); drawArrow(500, 150, 0, 'straight'); drawArrow(600, 150, 0, 'straight'); drawArrow(200, 560, 0.4, 'straight'); drawArrow(400, 320, 0, 'straight'); } else if (currentBg === 'slip-lane') { ctx.fillRect(0, 200, 900, 200); ctx.fillRect(350, 0, 200, 600); ctx.beginPath(); ctx.moveTo(200, 400); ctx.quadraticCurveTo(350, 400, 350, 550); ctx.lineTo(350, 400); ctx.fill(); ctx.fillStyle = '#5d6d7e'; ctx.beginPath(); ctx.moveTo(250, 410); ctx.quadraticCurveTo(340, 410, 340, 500); ctx.lineTo(290, 500); ctx.quadraticCurveTo(290, 460, 250, 460); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 6; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.moveTo(200, 400); ctx.lineTo(250, 460); ctx.stroke(); ctx.beginPath(); ctx.moveTo(150, 400); ctx.lineTo(250, 400); ctx.stroke(); ctx.setLineDash([]); } if (isNightMode) { ctx.fillStyle = 'rgba(10, 15, 30, 0.75)'; ctx.fillRect(0, 0, canvas.width, canvas.height); } }
+function checkClearance(car) { let radarRange = 80 * (car.rMod || 1.0); for (let other of bgCars) { if (other === car) continue; if (car.isRoundabout && other.isRoundabout) { if (Math.abs(car.radius - other.radius) > 20) { if (!(car.state === 'EXIT' || other.state === 'EXIT')) continue; } if (car.state === 'YIELD' || car.state === 'APPROACH') continue; } if (!car.isRoundabout && !other.isRoundabout) { if (car.axis === 'x' && other.axis === 'y') continue; if (car.axis === 'y' && other.axis === 'x' && (other.x < 300 || other.x > 600)) continue; if (car.axis === other.axis && Math.abs((car.axis==='x'?car.y:car.x) - (other.axis==='x'?other.y:other.x)) > 20) continue; } let d = Math.hypot(car.x - other.x, car.y - other.y); if (d < radarRange) { let aToOther = Math.atan2(other.y - car.y, other.x - car.x); let carDrawRad = (car.drawAngle - 90) * Math.PI / 180; let aDiff = Math.abs(normalizeAngle(aToOther - carDrawRad)); if (aDiff < Math.PI/2.5 || aDiff > Math.PI * 2 - Math.PI/2.5) return false; } } for (let p of paths) { if (p !== car && p.tool && (p.tool.startsWith('car') || p.tool === 'pedestrian')) { let d = Math.hypot(car.x - p.x, car.y - p.y); let actualRadar = radarRange * (p.tool === 'pedestrian' ? 1.4 : 1); if (d < actualRadar) { let aToOther = Math.atan2(p.y - car.y, p.x - car.x); let carDrawRad = (car.drawAngle !== undefined ? car.drawAngle : car.angle) - 90; carDrawRad = carDrawRad * Math.PI / 180; let aDiff = Math.abs(normalizeAngle(aToOther - carDrawRad)); if (aDiff < Math.PI/2.5 || aDiff > Math.PI * 2 - Math.PI/2.5) return false; } } } return true; }
+// FIXED TRAFFIC LIGHT PROXIMITY LOGIC
+function checkTrafficLightStop(car) {
+let tlState = getTrafficLightState();
+if (tlState === 'green') return false; 
+let carDrawRad = (car.drawAngle !== undefined ? car.drawAngle : car.angle) - 90;
+carDrawRad = normalizeAngle(carDrawRad * Math.PI / 180);
+for (let sign of paths) {
+if (sign.tool && sign.tool.startsWith('traffic-light')) {
+let dx = sign.x - car.x;
+let dy = sign.y - car.y;
+let d = Math.hypot(dx, dy);
+// Check if car is within 100 pixels
+if (d > 0 && d < 100) { 
+let aToSign = Math.atan2(dy, dx);
+let angleDiff = Math.abs(normalizeAngle(aToSign - carDrawRad));
+// Light is sitting somewhere in front of the moving car
+if (angleDiff < Math.PI / 2.5 || angleDiff > Math.PI * 2 - Math.PI / 2.5) {
+return true; // Command enforced: STOP immediately.
+}
+}
+}
+}
+return false;
+}
+function redrawAll() { drawBackground(); bgCars.forEach(car => { drawAnimatedBgCar(car); }); for (let item of paths) { if (item.points && item.points.length > 0) { setShadows(false); ctx.beginPath(); ctx.moveTo(item.points[0].x, item.points[0].y); for(let i = 1; i < item.points.length; i++) ctx.lineTo(item.points[i].x, item.points[i].y); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; if (item.tool === 'line-solid') { ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 6; ctx.setLineDash([]); ctx.stroke(); } else if (item.tool === 'line-dotted') { ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 6; ctx.setLineDash([15, 15]); ctx.stroke(); ctx.setLineDash([]); } else if (item.tool === 'line-double') { ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 14; ctx.setLineDash([]); ctx.stroke(); ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = 6; ctx.stroke(); } else if (item.tool === 'marker') { ctx.strokeStyle = item.color || '#000'; ctx.lineWidth = 4; ctx.setLineDash([]); ctx.stroke(); } } else if (item.tool === 'text') { setShadows(false); ctx.save(); ctx.translate(item.x, item.y); ctx.rotate((item.angle || 0) * Math.PI / 180); ctx.font = 'bold 24px "Segoe UI", Arial'; ctx.fillStyle = item.color || '#000'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(item.text, 0, 0); ctx.restore(); } else if (item.tool && item.tool.startsWith('car')) { drawHeadlights(item.x, item.y, item.angle); setShadows(true); ctx.save(); ctx.translate(item.x, item.y); ctx.rotate(item.angle * Math.PI / 180); const isRed = item.tool === 'car-red'; const isAI = item.tool === 'car-ai'; let c1, c2, c3; if (isRed) { c1='#922b21'; c2='#e74c3c'; c3='#922b21'; } else if (isAI) { c1='#6c3483'; c2='#9b59b6'; c3='#6c3483'; } else { c1='#1a5276'; c2='#3498db'; c3='#1a5276'; } drawCarBody(c1, c2, c3, item.blinker); 
+if (showVision && isRed) { ctx.translate(6, -6); ctx.shadowBlur = 0; ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0, 0, 150, -150 * Math.PI/180, -30 * Math.PI/180); ctx.closePath(); ctx.fillStyle = 'rgba(241, 196, 15, 0.25)'; ctx.fill(); ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0, 0, 100, -30 * Math.PI/180, 30 * Math.PI/180); ctx.closePath(); ctx.fillStyle = 'rgba(231, 76, 60, 0.3)'; ctx.fill(); ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0, 0, 100, -210 * Math.PI/180, -150 * Math.PI/180); ctx.closePath(); ctx.fill(); }
+ctx.restore(); setShadows(false); } else if (item.tool === 'pedestrian') { setShadows(true); ctx.save(); ctx.translate(item.x, item.y); ctx.rotate(item.angle * Math.PI / 180); ctx.fillStyle = '#3498db'; drawRoundedRect(ctx, -8, -4, 16, 8, 4); ctx.fill(); ctx.fillStyle = '#f1c27d'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI*2); ctx.fill(); ctx.restore(); setShadows(false); } else if (item.tool === 'stop-sign') { drawOrientedStopSign(ctx, item.x, item.y, item.angle * Math.PI / 180); } else if (item.tool === 'give-way') { drawOrientedGiveWay(ctx, item.x, item.y, item.angle * Math.PI / 180); } else if (item.tool === 'turn-arrow') { drawTurnArrow(ctx, item.x, item.y, item.angle * Math.PI / 180); } 
+else if (item.tool && item.tool.startsWith('traffic-light')) { 
+const tlState = getTrafficLightState(); 
+setShadows(true); ctx.save(); ctx.translate(item.x, item.y); ctx.rotate((item.angle || 0) * Math.PI / 180); 
+ctx.fillStyle = '#17202a'; drawRoundedRect(ctx, -12, -30, 24, 60, 4); ctx.fill(); ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0; ctx.shadowBlur = 12; 
+ctx.fillStyle = (tlState === 'red') ? '#ff4d4d' : '#4a2323'; ctx.shadowColor = (tlState === 'red') ? '#ff4d4d' : 'transparent'; ctx.beginPath(); ctx.arc(0, -18, 6, 0, Math.PI * 2); ctx.fill(); 
+ctx.fillStyle = (tlState === 'yellow') ? '#f1c40f' : '#4a4114'; ctx.shadowColor = (tlState === 'yellow') ? '#f1c40f' : 'transparent'; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill(); 
+ctx.fillStyle = (tlState === 'green') ? '#2ecc71' : '#1d4a2b'; ctx.shadowColor = (tlState === 'green') ? '#2ecc71' : 'transparent'; ctx.beginPath(); ctx.arc(0, 18, 6, 0, Math.PI * 2); ctx.fill(); 
+ctx.restore(); setShadows(false); 
+} 
+} if (isDrawing && currentPath.length > 0) { setShadows(false); ctx.beginPath(); ctx.moveTo(currentPath[0].x, currentPath[0].y); for(let i = 1; i < currentPath.length; i++) ctx.lineTo(currentPath[i].x, currentPath[i].y); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; if (currentTool === 'line-solid') { ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 6; ctx.setLineDash([]); ctx.stroke(); } else if (currentTool === 'line-dotted') { ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 6; ctx.setLineDash([15, 15]); ctx.stroke(); ctx.setLineDash([]); } else if (currentTool === 'line-double') { ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 14; ctx.setLineDash([]); ctx.stroke(); ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = 6; ctx.stroke(); } else if (currentTool === 'marker') { ctx.strokeStyle = document.getElementById('marker-color').value || '#000'; ctx.lineWidth = 4; ctx.setLineDash([]); ctx.stroke(); } } if (activeCrash) { const age = Date.now() - activeCrash.time; if (age > 1000) { activeCrash = null; } else { ctx.save(); ctx.translate(activeCrash.x, activeCrash.y); const scale = 1 + Math.sin(age / 50) * 0.2; ctx.scale(scale, scale); ctx.fillStyle = '#f39c12'; ctx.shadowColor = '#e74c3c'; ctx.shadowBlur = 20; ctx.beginPath(); for (let i = 0; i < 24; i++) { const rad = i % 2 === 0 ? 45 : 20; ctx.lineTo(Math.cos((i * Math.PI) / 12) * rad, Math.sin((i * Math.PI) / 12) * rad); } ctx.closePath(); ctx.fill(); ctx.fillStyle = '#f1c40f'; ctx.beginPath(); for (let i = 0; i < 24; i++) { const rad = i % 2 === 0 ? 27 : 12; ctx.lineTo(Math.cos((i * Math.PI) / 12 + 0.2) * rad, Math.sin((i * Math.PI) / 12 + 0.2) * rad); } ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = '#000'; ctx.font = '900 18px "Segoe UI", Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.rotate(-15 * Math.PI / 180); ctx.fillText('CRASH!', 0, 0); ctx.restore(); } } 
+// DISCLAIMER OVERLAY
+if (showDisclaimer && currentBg === 'blank') {
+let elapsed = Math.floor((Date.now() - disclaimerStartTime) / 1000);
+let remaining = 10 - elapsed;
+if (remaining <= 0) {
+showDisclaimer = false;
+} else {
+ctx.save();
+ctx.fillStyle = 'rgba(26, 37, 47, 0.95)';
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.fillStyle = '#f39c12';
+ctx.font = 'bold 28px "Segoe UI", Arial';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.fillText('Trainer Simulator Disclaimer', canvas.width / 2, canvas.height / 2 - 100);
+ctx.fillStyle = '#ecf0f1';
+ctx.font = '18px "Segoe UI", Arial';
+let lines = [
+"This AI Driver Trainer Simulator serves as an educational resource for demonstration purposes only.",
+"The system is designed to be used by a certified driver trainer to facilitate the explanation",
+"of driving scenarios and does not replace the requirement for practical,",
+"real-world driving experience or professional on-road instruction."
+];
+for (let i = 0; i < lines.length; i++) {
+ctx.fillText(lines[i], canvas.width / 2, canvas.height / 2 - 30 + (i * 30));
+}
+ctx.fillStyle = '#e74c3c';
+ctx.font = 'bold 32px "Segoe UI", Arial';
+ctx.fillText('Starting in ' + remaining + '...', canvas.width / 2, canvas.height / 2 + 120);
+ctx.restore();
+}
+}
+}
+function animateCanvas(timestamp) {
+try {
+if (timestamp - lastBlinkTime > 400) { blinkOn = !blinkOn; lastBlinkTime = timestamp; }
+let isRunning = false;
+if (trafficEnabled && (!aiFrozen || doStepFrames > 0)) { isRunning = true; if (doStepFrames > 0) doStepFrames--; }
+const speedMult = parseFloat(document.getElementById('ai-speed').value);
+if (isRunning) {
+bgCars.forEach(car => {
+let lightStop = checkTrafficLightStop(car);
+let canMove = checkClearance(car) && !lightStop;
+let activeSpeed = car.maxSpeed * speedMult * (car.sMod || 1.0); 
+if (car.isRoundabout) { if (car.state === 'APPROACH') { if (canMove) { car.x += Math.cos(car.dir) * activeSpeed; car.y += Math.sin(car.dir) * activeSpeed; } if (Math.hypot(car.x - cx, car.y - cy) < 195) { car.state = 'YIELD'; car.waitTimer = 15; } } else if (car.state === 'YIELD') { let pathClear = true; bgCars.forEach(other => { if (other !== car && other.isRoundabout && (other.state === 'CIRCLE' || other.state === 'ENTER')) { let dist = Math.hypot(car.x - other.x, car.y - other.y); let aDiff = normalizeAngle(car.entryAng - other.currentAng); if (dist < 150 || (dist < 220 && aDiff > 0 && aDiff < 3.0)) { pathClear = false; } } }); paths.forEach(p => { if (p.tool === 'car-ai' && Math.hypot(p.x - cx, p.y - cy) < 160) { let dist = Math.hypot(car.x - p.x, car.y - p.y); if (dist < 120) pathClear = false; } }); if (pathClear && canMove) car.waitTimer--; if (car.waitTimer <= 0) car.state = 'ENTER'; } else if (car.state === 'ENTER') { if (canMove) { car.x += Math.cos(car.dir) * activeSpeed; car.y += Math.sin(car.dir) * activeSpeed; } let tX = cx, tY = cy; if(car.entryNode==='W'){tX = cx - car.dx_intersect; tY = cy - car.offset;} if(car.entryNode==='E'){tX = cx + car.dx_intersect; tY = cy + car.offset;} if(car.entryNode==='N'){tX = cx + car.offset; tY = cy - car.dx_intersect;} if(car.entryNode==='S'){tX = cx - car.offset; tY = cy + car.dx_intersect;} let dx = tX - car.x; let dy = tY - car.y; let dot = dx * Math.cos(car.dir) + dy * Math.sin(car.dir); if (dot <= 0 || Math.hypot(dx, dy) < activeSpeed * 1.5) { car.x = tX; car.y = tY; car.state = 'CIRCLE'; car.currentAng = car.entryAng; } } else if (car.state === 'CIRCLE') { if (canMove) { let sweepStep = (activeSpeed / car.radius); car.currentAng = normalizeAngle(car.currentAng + sweepStep); car.sweepDone += sweepStep; } car.x = cx + car.radius * Math.cos(car.currentAng); car.y = cy + car.radius * Math.sin(car.currentAng); car.drawAngle = (car.currentAng * 180 / Math.PI) + 180; let sweepRem = car.sweepTotal - car.sweepDone; if (car.intent === 'left') { car.blinker = 'left'; } else if (car.intent === 'straight') { if (sweepRem < (Math.PI / 2 + 0.4)) car.blinker = 'left'; else car.blinker = 'none'; } else if (car.intent === 'right' || car.intent === 'u-turn') { if (sweepRem < (Math.PI / 2 + 0.4)) car.blinker = 'left'; else car.blinker = 'right'; } if (car.sweepDone >= car.sweepTotal) { car.state = 'EXIT'; car.x = cx + car.radius * Math.cos(car.exitAng); car.y = cy + car.radius * Math.sin(car.exitAng); car.drawAngle = (car.outDir * 180 / Math.PI) + 90; } } else if (car.state === 'EXIT') { if (canMove) { car.x += Math.cos(car.outDir) * activeSpeed; car.y += Math.sin(car.outDir) * activeSpeed; } if (Math.hypot(car.x - cx, car.y - cy) > 175) car.blinker = 'none'; if (car.x < -300 || car.x > 1200 || car.y < -300 || car.y > 900) { let newCar = createRACar(car.entryNode, car.intent, car.radius); let spawnClear = !bgCars.some(o => o !== car && Math.hypot(newCar.x - o.x, newCar.y - o.y) < 120); if (spawnClear) Object.assign(car, newCar); } } } else { if (car.isYielder) { if (car.state === 'DRIVING') { if (canMove) { if (car.axis === 'x') car.x += car.speed * speedMult * car.sMod; else car.y += car.speed * speedMult * car.sMod; } let distToLine = (car.axis === 'x') ? Math.abs(car.x - car.stopLine) : Math.abs(car.y - car.stopLine); if (distToLine < 4) { car.state = currentBg.includes('stop') ? 'STOPPED' : 'YIELDING'; car.waitTimer = 60 / speedMult; } } else if (car.state === 'STOPPED' || car.state === 'YIELDING') { let isCrossClear = true; bgCars.forEach(other => { if (other.axis === 'x' && other.x > 150 && other.x < 750) isCrossClear = false; }); paths.forEach(p => { if (p.tool && p.tool.startsWith('car') && p.x > 150 && p.x < 750 && p.y > 100 && p.y < 500) isCrossClear = false; }); if (car.state === 'STOPPED') car.waitTimer--; if (isCrossClear && (car.state === 'YIELDING' || car.waitTimer <= 0) && canMove) { car.state = 'CROSSING'; } } else if (car.state === 'CROSSING') { if (car.intent === 'left') { if (canMove) { if (car.y > 400) { car.y += car.speed * speedMult * car.sMod; } else { if (car.turnAngle === undefined) car.turnAngle = 0; if (car.turnAngle > -Math.PI / 2) { let moveSpeed = Math.abs(car.speed) * speedMult * car.sMod; let angularSpeed = moveSpeed / 50; car.turnAngle -= angularSpeed; if (car.turnAngle < -Math.PI / 2) car.turnAngle = -Math.PI / 2; car.x = 350 + 50 * Math.cos(car.turnAngle); car.y = 400 + 50 * Math.sin(car.turnAngle); car.drawAngle = (car.turnAngle * 180 / Math.PI); } else { car.x -= Math.abs(car.speed) * speedMult * car.sMod; car.y = 350; car.drawAngle = 270; if (car.x < 300) car.blinker = 'none'; } } } if (car.x < -200) { let overlap = bgCars.some(o => o !== car && Math.hypot(400 - o.x, 800 - o.y) < 100); if(!overlap) { let newCar = createCrossCar(400, 800, 'y', -1.5, true, 420); newCar.intent = 'left'; newCar.blinker = 'left'; newCar.turnAngle = undefined; Object.assign(car, newCar); } } } else { if (canMove) { if (car.axis === 'x') car.x += car.speed * speedMult * car.sMod; else car.y += car.speed * speedMult * car.sMod; } if (car.speed > 0 && car.y > 800) { let overlap = bgCars.some(o => o !== car && Math.hypot(car.x - o.x, -200 - o.y) < 100); if(!overlap) Object.assign(car, createCrossCar(car.x, -200, car.axis, car.maxSpeed, true, car.stopLine)); } if (car.speed < 0 && car.y < -200) { let overlap = bgCars.some(o => o !== car && Math.hypot(car.x - o.x, 800 - o.y) < 100); if(!overlap) Object.assign(car, createCrossCar(car.x, 800, car.axis, car.maxSpeed, true, car.stopLine)); } } } } else { if (canMove) { if (car.axis === 'x') car.x += car.speed * speedMult * car.sMod; else car.y += car.speed * speedMult * car.sMod; } if (car.axis === 'x' && car.speed > 0 && car.x > 1200) { let overlap = bgCars.some(o => o !== car && Math.hypot(-200 - o.x, car.y - o.y) < 100); if(!overlap) car.x = -200 - Math.random() * 100; } if (car.axis === 'x' && car.speed < 0 && car.x < -300) { let overlap = bgCars.some(o => o !== car && Math.hypot(1200 - o.x, car.y - o.y) < 100); if(!overlap) car.x = 1200 + Math.random() * 100; } if (car.axis === 'y' && car.speed > 0 && car.y > 1000) { let overlap = bgCars.some(o => o !== car && Math.hypot(car.x - o.x, -200 - o.y) < 100); if(!overlap) car.y = -200; } if (car.axis === 'y' && car.speed < 0 && car.y < -200) { if (currentBg === 'highway-merge') { let newY = 900 + Math.random() * 200; let overlap = bgCars.some(o => o !== car && Math.hypot(car.x - o.x, newY - o.y) < 100); if(!overlap) car.y = newY; } else { let overlap = bgCars.some(o => o !== car && Math.hypot(car.x - o.x, 800 - o.y) < 100); if(!overlap) car.y = 800; } } } }
+});
+paths.forEach(p => {
+if (p.tool === 'pedestrian' && !isDragging && !aiFrozen) { let rad = (p.angle - 90) * Math.PI / 180; p.x += Math.cos(rad) * (0.6 * speedMult); p.y += Math.sin(rad) * (0.6 * speedMult); if (p.x < 10 || p.x > canvas.width - 10 || p.y < 10 || p.y > canvas.height - 10) { p.angle = (p.angle + 180) % 360; } }
+if (p.tool === 'car-ai' && !isDragging) {
+let lightStop = checkTrafficLightStop(p);
+let clearMove = checkClearance(p);
+let canMove = clearMove && !lightStop;
+let aiSpeed = (p.speed || 1.8) * speedMult;
+if (p.signCooldown > 0) p.signCooldown--;
+if (!clearMove && !lightStop && p.state === 'DRIVING' && p.signCooldown <= 0) { if (!p.targetPath) p.angle += 3; }
+if (lightStop) {
+// STOP ENFORCED: Do not move.
+} else if (p.state === 'DRIVING' && p.signCooldown <= 0) { paths.forEach(sign => { if (sign.tool === 'stop-sign' || sign.tool === 'give-way') { let d = Math.hypot(p.x - sign.x, p.y - sign.y); if (d < 65) { let aToSign = Math.atan2(sign.y - p.y, sign.x - p.x); let carRad = (p.angle - 90) * Math.PI / 180; if (Math.abs(normalizeAngle(aToSign - carRad)) < Math.PI/3) { p.state = 'STOPPED'; p.waitTimer = (sign.tool === 'stop-sign') ? 60 : 30; } } } if (sign.tool === 'turn-arrow') { let d = Math.hypot(p.x - sign.x, p.y - sign.y); if (d < 25) { p.angle = sign.angle; } } }); }
+if (p.state === 'STOPPED') { p.waitTimer--; if (p.waitTimer <= 0 && canMove) { p.state = 'DRIVING'; p.signCooldown = 90; } }
+if (p.state === 'DRIVING' && canMove) { if (p.waypointIndex === -1) { paths.forEach(line => { if (line.tool === 'line-dotted' && line.points && line.points.length > 5) { for(let i=0; i < line.points.length; i++) { if (Math.hypot(p.x - line.points[i].x, p.y - line.points[i].y) < 30) { p.targetPath = line.points; p.waypointIndex = i; break; } } } }); } if (p.targetPath && p.waypointIndex !== -1 && p.waypointIndex < p.targetPath.length) { let targetPt = p.targetPath[p.waypointIndex]; let aToTarget = Math.atan2(targetPt.y - p.y, targetPt.x - p.x); p.angle = (aToTarget * 180 / Math.PI) + 90; p.x += Math.cos(aToTarget) * aiSpeed; p.y += Math.sin(aToTarget) * aiSpeed; if (Math.hypot(p.x - targetPt.x, p.y - targetPt.y) < 15) { p.waypointIndex += 3; if (p.waypointIndex >= p.targetPath.length) { p.targetPath = null; p.waypointIndex = -1; } } } else { let rad = (p.angle - 90) * Math.PI / 180; p.x += Math.cos(rad) * aiSpeed; p.y += Math.sin(rad) * aiSpeed; if (p.x < 30 || p.x > canvas.width - 30 || p.y < 30 || p.y > canvas.height - 30) { p.blinker = 'right'; p.angle = (p.angle + 90) % 360; let pushRad = (p.angle - 90) * Math.PI / 180; p.x += Math.cos(pushRad) * (aiSpeed * 10); p.y += Math.sin(pushRad) * (aiSpeed * 10); setTimeout(() => { if(p) p.blinker = 'none'; }, 2000); } } } }
+});
+}
+if (trafficEnabled && !activeCrash && !isDragging) { paths.forEach(userItem => { if (userItem.tool && userItem.tool.startsWith('car')) { bgCars.forEach(bgCar => { if (Math.hypot(userItem.x - bgCar.x, userItem.y - bgCar.y) < 42) { activeCrash = { x: (userItem.x + bgCar.x)/2, y: (userItem.y + bgCar.y)/2, time: Date.now() }; } }); paths.forEach(otherUserItem => { if (otherUserItem !== userItem && otherUserItem.tool && otherUserItem.tool.startsWith('car')) { if (Math.hypot(userItem.x - otherUserItem.x, userItem.y - otherUserItem.y) < 42) { activeCrash = { x: (userItem.x + otherUserItem.x)/2, y: (userItem.y + otherUserItem.y)/2, time: Date.now() }; } } }); } }); }
+redrawAll();
+} catch (e) { console.error("Traffic engine recovered from error:", e); }
+requestAnimationFrame(animateCanvas);
+}
+saveState();
+setupTraffic();
+requestAnimationFrame(animateCanvas);
+
+// --- postMessage bridge ---
+var replayMode = new URLSearchParams(window.location.search).get('mode') === 'replay';
+if (replayMode) {
+  document.querySelector('.db-toolbar').style.display = 'none';
+  canvas.style.cursor = 'default';
+  canvas.removeEventListener('mousedown', startAction);
+  canvas.removeEventListener('mousemove', moveAction);
+  window.removeEventListener('mouseup', endAction);
+  canvas.removeEventListener('touchstart', startAction);
+  canvas.removeEventListener('touchmove', moveAction);
+  window.removeEventListener('touchend', endAction);
+}
+
+window.addEventListener('message', function(e) {
+  if (!e.data || !e.data.type) return;
+  var msg = e.data;
+  if (msg.type === 'GET_STATE') {
+    var bgCarsCopy = bgCars.map(function(c) { return { x:c.x, y:c.y, drawAngle:c.drawAngle, state:c.state, type:c.type, blinker:c.blinker }; });
+    window.parent.postMessage({ type: 'STATE_SNAPSHOT', payload: {
+      paths: JSON.parse(JSON.stringify(paths)),
+      bgCars: bgCarsCopy,
+      currentBg: currentBg,
+      isNightMode: isNightMode,
+      trafficEnabled: trafficEnabled,
+      aiFrozen: aiFrozen
+    }}, '*');
+  }
+  if (msg.type === 'LOAD_STATE') {
+    var p = msg.payload;
+    if (p.paths) { paths = p.paths; historyStack = [JSON.parse(JSON.stringify(p.paths))]; historyIndex = 0; }
+    if (p.currentBg !== undefined) { currentBg = p.currentBg; document.getElementById('bg-select').value = currentBg === 'custom' ? 'blank' : currentBg; }
+    if (p.isNightMode !== undefined) isNightMode = p.isNightMode;
+    if (p.trafficEnabled !== undefined) { trafficEnabled = p.trafficEnabled; setupTraffic(); }
+    redrawAll();
+  }
+  if (msg.type === 'SET_REPLAY_MODE') {
+    replayMode = true;
+    document.querySelector('.db-toolbar').style.display = 'none';
+    canvas.style.cursor = 'default';
+  }
+});
+});
+</script>
+</p>`
+</body></html>
