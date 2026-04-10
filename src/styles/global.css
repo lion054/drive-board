@@ -18,6 +18,10 @@
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-display: 'Instrument Sans', 'Inter', sans-serif;
   --backdrop: rgba(0,0,0,.6); --backdrop-blur: blur(8px);
+  --text-on-accent: #000; --text-on-color: #fff;
+  --hero-bg: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  --hero-text: #fff; --hero-muted: rgba(255,255,255,0.5);
+  --hero-border: rgba(255,255,255,0.06); --hero-circle: rgba(245,166,35,0.08);
 }
 [data-theme="light"] {
   --bg: #fafafa; --surface: #f4f4f5; --card: #ffffff; --card-hover: #fafafa;
@@ -31,6 +35,10 @@
   --danger: #dc2626; --danger-subtle: rgba(220,38,38,0.08);
   --shadow-sm: 0 1px 2px rgba(0,0,0,.05); --shadow-md: 0 4px 12px rgba(0,0,0,.08); --shadow-lg: 0 8px 32px rgba(0,0,0,.12);
   --backdrop: rgba(255,255,255,.6);
+  --text-on-accent: #000; --text-on-color: #fff;
+  --hero-bg: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #c7d2fe 100%);
+  --hero-text: #1e1b4b; --hero-muted: rgba(0,0,0,0.45);
+  --hero-border: rgba(0,0,0,0.08); --hero-circle: rgba(245,166,35,0.06);
 }
 
 /* ══════════════════════════════════════════════════

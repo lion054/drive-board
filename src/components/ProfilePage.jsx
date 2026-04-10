@@ -26,7 +26,7 @@ export default function ProfilePage({ user, onBack, onUpdateUser }) {
       <button className="btn btn-ghost btn-sm" onClick={onBack} style={{ marginBottom: 24 }}>&larr; Back</button>
 
       <div style={{ display: "flex", alignItems: "center", gap: 20, marginBottom: 40 }}>
-        <div className="avatar" style={{ width: 72, height: 72, fontSize: 28, background: "var(--accent)", color: "#000", borderRadius: 20 }}>
+        <div className="avatar" style={{ width: 72, height: 72, fontSize: 28, background: "var(--accent)", color: "var(--text-on-accent)", borderRadius: 20 }}>
           {user?.name?.charAt(0)?.toUpperCase()}
         </div>
         <div>

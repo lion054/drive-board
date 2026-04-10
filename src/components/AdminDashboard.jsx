@@ -76,7 +76,7 @@ function AdminInstructors({ instructors, sessions, search, onSearch, onAdd, onEd
                 <tr key={instr.id}>
                   <td>
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                      <div className="avatar avatar-md" style={{ background: "linear-gradient(135deg, var(--teal), #0f766e)" }}>{instr.name.charAt(0).toUpperCase()}</div>
+                      <div className="avatar avatar-md" style={{ background: "var(--teal)" }}>{instr.name.charAt(0).toUpperCase()}</div>
                       <div><div style={{ fontWeight: 600, fontSize: 14 }}>{instr.name}</div><div style={{ fontSize: 12, color: "var(--muted)" }}>Joined {fmtDate(instr.createdAt)}</div></div>
                     </div>
                   </td>

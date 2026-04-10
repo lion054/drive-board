@@ -18,7 +18,7 @@ export default function RecordingControls({ status, elapsed, onStart, onStop }) 
         <span style={{ fontSize: 13, fontWeight: 600, color: "var(--danger)", fontVariantNumeric: "tabular-nums" }}>
           REC {fmtTime(elapsed)}
         </span>
-        <button className="btn btn-sm" onClick={onStop} style={{ background: "var(--danger)", color: "#fff" }}>STOP</button>
+        <button className="btn btn-sm" onClick={onStop} style={{ background: "var(--danger)", color: "var(--text-on-color)" }}>STOP</button>
       </div>
     );
   }
