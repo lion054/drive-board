@@ -22,8 +22,16 @@ export default function Header({ user, onLogout, onNavigate, onShowTokens, curre
             <img src="/logo.png" alt="LDriver" />
           </button>
           <nav className="header-nav">
-            {!isAuth && ["AI Agents", "Pricing", "About Us", "Contact"].map((item) => (
-              <button key={item} className="nav-link" aria-label={item}>{item}</button>
+            {!isAuth && [
+              { label: "Features", id: "features" },
+              { label: "Pricing", id: "pricing" },
+              { label: "How It Works", id: "how-it-works" },
+              { label: "Contact", id: "cta" },
+            ].map((item) => (
+              <button key={item.id} className="nav-link" aria-label={item.label}
+                onClick={() => document.getElementById(item.id)?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+                {item.label}
+              </button>
             ))}
             {isAuth && user.role === "admin" && <button className={`nav-link ${currentScreen === "admin" ? "active" : ""}`} onClick={() => onNavigate?.("admin")}>Overview</button>}
             {isAuth && user.role === "instructor" && <>

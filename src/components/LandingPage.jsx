@@ -82,7 +82,7 @@ export default function LandingPage({ onSignIn }) {
       </section>
 
       {/* ═══ FEATURES — alternating image+text rows ═══ */}
-      <section style={{ padding: "96px 5%" }}>
+      <section id="features" style={{ padding: "96px 5%", scrollMarginTop: 80 }}>
         <div style={{ width: "90%", maxWidth: 1400, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 72 }}>
             <h2 style={{ fontFamily: "var(--font-display)", fontSize: 36, fontWeight: 700, marginBottom: 12, letterSpacing: "-0.02em" }}>
@@ -126,7 +126,7 @@ export default function LandingPage({ onSignIn }) {
       </section>
 
       {/* ═══ HOW IT WORKS ═══ */}
-      <section style={{ padding: "96px 5%", background: "var(--surface)", borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)" }}>
+      <section id="how-it-works" style={{ padding: "96px 5%", background: "var(--surface)", borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)", scrollMarginTop: 80 }}>
         <div style={{ width: "88%", maxWidth: 1200, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 56 }}>
             <h2 style={{ fontFamily: "var(--font-display)", fontSize: 36, fontWeight: 700, marginBottom: 12, letterSpacing: "-0.02em" }}>
@@ -159,7 +159,7 @@ export default function LandingPage({ onSignIn }) {
       </section>
 
       {/* ═══ PRICING ═══ */}
-      <section style={{ padding: "96px 5%" }}>
+      <section id="pricing" style={{ padding: "96px 5%", scrollMarginTop: 80 }}>
         <div style={{ width: "88%", maxWidth: 1200, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 48 }}>
             <h2 style={{ fontFamily: "var(--font-display)", fontSize: 36, fontWeight: 700, marginBottom: 12, letterSpacing: "-0.02em" }}>
@@ -196,7 +196,7 @@ export default function LandingPage({ onSignIn }) {
       </section>
 
       {/* ═══ CTA — with background image ═══ */}
-      <section style={{ padding: "120px 5%", textAlign: "center", position: "relative", overflow: "hidden" }}>
+      <section id="cta" style={{ padding: "120px 5%", textAlign: "center", position: "relative", overflow: "hidden", scrollMarginTop: 80 }}>
         <div style={{ position: "absolute", inset: 0 }}>
           <img src={img.cta} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(0.3)" }} loading="lazy" />
         </div>
