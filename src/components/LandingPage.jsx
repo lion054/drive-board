@@ -15,9 +15,9 @@ export default function LandingPage({ onSignIn }) {
   return (
     <div>
       {/* ═══ HERO — split layout with image ═══ */}
-      <section style={{ display: "flex", alignItems: "center", minHeight: "85vh", padding: "0 5%", gap: 64, position: "relative", overflow: "hidden" }}>
+      <section className="hero-split" style={{ display: "flex", alignItems: "center", minHeight: "85vh", padding: "0 5%", gap: 64, position: "relative", overflow: "hidden" }}>
         <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 30% 20%, var(--accent-subtle) 0%, transparent 50%)", pointerEvents: "none" }} />
-        <div style={{ flex: 1, position: "relative", zIndex: 1, maxWidth: 620 }}>
+        <div className="hero-text" style={{ flex: 1, position: "relative", zIndex: 1, maxWidth: 620 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 16px", borderRadius: 999, background: "var(--accent-subtle)", border: "1px solid var(--accent-muted)", marginBottom: 28, fontSize: 13, fontWeight: 600, color: "var(--accent)" }}>
             {"\u2728"} AI-Powered Driving Platform
           </div>
@@ -32,7 +32,7 @@ export default function LandingPage({ onSignIn }) {
             <button className="btn btn-primary btn-lg" onClick={onSignIn}>Get Started Free</button>
             <button className="btn btn-ghost btn-lg">Watch Demo</button>
           </div>
-          <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
+          <div className="hero-stats" style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
             {[["10K+", "Learners"], ["500+", "Instructors"], ["8", "States"]].map(([num, label]) => (
               <div key={label}>
                 <div style={{ fontFamily: "var(--font-display)", fontSize: 24, fontWeight: 800, color: "var(--accent)" }}>{num}</div>
@@ -41,7 +41,7 @@ export default function LandingPage({ onSignIn }) {
             ))}
           </div>
         </div>
-        <div style={{ flex: 1, position: "relative", zIndex: 1, display: "flex", justifyContent: "center" }}>
+        <div className="hero-image" style={{ flex: 1, position: "relative", zIndex: 1, display: "flex", justifyContent: "center" }}>
           <div style={{ width: "100%", maxWidth: 560, aspectRatio: "4/3", borderRadius: 20, overflow: "hidden", boxShadow: "var(--shadow-lg)", border: "1px solid var(--border)" }}>
             <img src={img.hero} alt="Young driver learning to drive" style={{ width: "100%", height: "100%", objectFit: "cover" }} loading="eager" />
           </div>
@@ -99,7 +99,7 @@ export default function LandingPage({ onSignIn }) {
             { title: "Confidence Coach", desc: "Personalised AI coaching for driving anxiety. 7 situation types including general anxiety, road pressure, cognitive overload, test-day nerves, and family supervision — plus an emergency mode for when your test is today.", img: img.coaching, color: "var(--danger)", features: ["7 coaching situations", "Emergency mode for test day", "Grounding mantras & breathing"] },
             { title: "Assessment Debrief", desc: "Upload a photo of your driving test score sheet and get an instant AI-powered debrief. Supports all Australian jurisdictions with tone customization, lesson plans, and detailed error analysis.", img: img.test, color: "var(--warn)", features: ["Photo upload & AI vision", "All jurisdictions supported", "Custom tone & lesson plans"], reverse: true },
           ].map((feature, i) => (
-            <div key={feature.title} style={{ display: "flex", alignItems: "center", gap: 64, marginBottom: i < 3 ? 96 : 0, flexDirection: feature.reverse ? "row-reverse" : "row" }}>
+            <div key={feature.title} className="feature-row" style={{ display: "flex", alignItems: "center", gap: 64, marginBottom: i < 3 ? 96 : 0, flexDirection: feature.reverse ? "row-reverse" : "row" }}>
               <div style={{ flex: 1 }}>
                 <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 12px", borderRadius: 999, background: `${feature.color}15`, fontSize: 12, fontWeight: 600, color: feature.color, marginBottom: 16 }}>
                   Feature
