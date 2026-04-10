@@ -172,7 +172,7 @@ export default function AdminDashboard({ instructors, sessions, onSaveInstructor
   ];
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh" }}>
+    <div className="admin-layout" style={{ display: "flex", minHeight: "100vh" }}>
       {/* Sidebar */}
       <div className="sidebar">
         <div style={{ padding: "20px 16px", marginBottom: 8 }}>
@@ -203,7 +203,7 @@ export default function AdminDashboard({ instructors, sessions, onSaveInstructor
       </div>
 
       {/* Content */}
-      <div style={{ flex: 1, overflow: "auto", padding: 32 }}>
+      <div className="admin-content" style={{ flex: 1, overflow: "auto", padding: 32 }}>
         {tab === "overview" && <AdminOverview instructors={instructors} sessions={sessions} totalSess={totalSess} avgDur={avgDur} activeInstr={activeInstr} />}
         {tab === "instructors" && <AdminInstructors instructors={filteredInstr} sessions={sessions} search={search} onSearch={setSearch} onAdd={() => setModal({ mode: "add", data: {} })} onEdit={(i) => setModal({ mode: "edit", data: i })} onSuspend={(i) => setConfirm({ action: i.status === "active" ? "suspend" : "activate", id: i.id, name: i.name })} onDelete={(i) => setConfirm({ action: "delete", id: i.id, name: i.name })} />}
         {tab === "sessions" && <AdminSessions sessions={sessions} />}

@@ -59,7 +59,7 @@ export default function InstructorDashboard({
           </div>
 
           {/* Hero launch + AI tools — unified section */}
-          <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 20, marginBottom: 32 }}>
+          <div className="bento-grid" style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 20, marginBottom: 32 }}>
             {/* Launch simulator — hero card */}
             <div style={{
               gridRow: "1 / 3", borderRadius: "var(--radius-xl)", padding: 40,

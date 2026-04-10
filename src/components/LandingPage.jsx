@@ -1,23 +1,23 @@
 export default function LandingPage({ onSignIn }) {
   // Unsplash images — free to use, no API key needed for hotlinking
   const img = {
-    hero: "https://images.unsplash.com/photo-1449965408869-ebd13bc9e603?w=1400&q=80&auto=format",
+    hero: "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=1400&q=80&auto=format",
     learner: "https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=600&q=80&auto=format",
     parent: "https://images.unsplash.com/photo-1543269664-56d93c1b41a6?w=600&q=80&auto=format",
     instructor: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=600&q=80&auto=format",
-    simulator: "https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98?w=800&q=80&auto=format",
+    simulator: "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=800&q=80&auto=format",
     route: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&q=80&auto=format",
-    coaching: "https://images.unsplash.com/photo-1531746790095-e5e5de423e77?w=800&q=80&auto=format",
-    test: "https://images.unsplash.com/photo-1549317661-bd32c8ce0afa?w=800&q=80&auto=format",
-    cta: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1400&q=80&auto=format",
+    coaching: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=800&q=80&auto=format",
+    test: "https://images.unsplash.com/photo-1590362891991-f776e747a588?w=800&q=80&auto=format",
+    cta: "https://images.unsplash.com/photo-1502877338535-766e1452684a?w=1400&q=80&auto=format",
   };
 
   return (
     <div>
       {/* ═══ HERO — split layout with image ═══ */}
-      <section style={{ display: "flex", alignItems: "center", minHeight: "85vh", padding: "0 5%", gap: 64, position: "relative", overflow: "hidden" }}>
+      <section className="hero-split" style={{ display: "flex", alignItems: "center", minHeight: "85vh", padding: "0 5%", gap: 64, position: "relative", overflow: "hidden" }}>
         <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 30% 20%, var(--accent-subtle) 0%, transparent 50%)", pointerEvents: "none" }} />
-        <div style={{ flex: 1, position: "relative", zIndex: 1, maxWidth: 620 }}>
+        <div className="hero-text" style={{ flex: 1, position: "relative", zIndex: 1, maxWidth: 620 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 16px", borderRadius: 999, background: "var(--accent-subtle)", border: "1px solid var(--accent-muted)", marginBottom: 28, fontSize: 13, fontWeight: 600, color: "var(--accent)" }}>
             {"\u2728"} AI-Powered Driving Platform
           </div>
@@ -32,7 +32,7 @@ export default function LandingPage({ onSignIn }) {
             <button className="btn btn-primary btn-lg" onClick={onSignIn}>Get Started Free</button>
             <button className="btn btn-ghost btn-lg">Watch Demo</button>
           </div>
-          <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
+          <div className="hero-stats" style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
             {[["10K+", "Learners"], ["500+", "Instructors"], ["8", "States"]].map(([num, label]) => (
               <div key={label}>
                 <div style={{ fontFamily: "var(--font-display)", fontSize: 24, fontWeight: 800, color: "var(--accent)" }}>{num}</div>
@@ -41,7 +41,7 @@ export default function LandingPage({ onSignIn }) {
             ))}
           </div>
         </div>
-        <div style={{ flex: 1, position: "relative", zIndex: 1, display: "flex", justifyContent: "center" }}>
+        <div className="hero-image" style={{ flex: 1, position: "relative", zIndex: 1, display: "flex", justifyContent: "center" }}>
           <div style={{ width: "100%", maxWidth: 560, aspectRatio: "4/3", borderRadius: 20, overflow: "hidden", boxShadow: "var(--shadow-lg)", border: "1px solid var(--border)" }}>
             <img src={img.hero} alt="Young driver learning to drive" style={{ width: "100%", height: "100%", objectFit: "cover" }} loading="eager" />
           </div>
@@ -82,7 +82,7 @@ export default function LandingPage({ onSignIn }) {
       </section>
 
       {/* ═══ FEATURES — alternating image+text rows ═══ */}
-      <section style={{ padding: "96px 5%" }}>
+      <section id="features" style={{ padding: "96px 5%", scrollMarginTop: 80 }}>
         <div style={{ width: "90%", maxWidth: 1400, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 72 }}>
             <h2 style={{ fontFamily: "var(--font-display)", fontSize: 36, fontWeight: 700, marginBottom: 12, letterSpacing: "-0.02em" }}>
@@ -99,7 +99,7 @@ export default function LandingPage({ onSignIn }) {
             { title: "Confidence Coach", desc: "Personalised AI coaching for driving anxiety. 7 situation types including general anxiety, road pressure, cognitive overload, test-day nerves, and family supervision — plus an emergency mode for when your test is today.", img: img.coaching, color: "var(--danger)", features: ["7 coaching situations", "Emergency mode for test day", "Grounding mantras & breathing"] },
             { title: "Assessment Debrief", desc: "Upload a photo of your driving test score sheet and get an instant AI-powered debrief. Supports all Australian jurisdictions with tone customization, lesson plans, and detailed error analysis.", img: img.test, color: "var(--warn)", features: ["Photo upload & AI vision", "All jurisdictions supported", "Custom tone & lesson plans"], reverse: true },
           ].map((feature, i) => (
-            <div key={feature.title} style={{ display: "flex", alignItems: "center", gap: 64, marginBottom: i < 3 ? 96 : 0, flexDirection: feature.reverse ? "row-reverse" : "row" }}>
+            <div key={feature.title} className="feature-row" style={{ display: "flex", alignItems: "center", gap: 64, marginBottom: i < 3 ? 96 : 0, flexDirection: feature.reverse ? "row-reverse" : "row" }}>
               <div style={{ flex: 1 }}>
                 <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 12px", borderRadius: 999, background: `${feature.color}15`, fontSize: 12, fontWeight: 600, color: feature.color, marginBottom: 16 }}>
                   Feature
@@ -126,7 +126,7 @@ export default function LandingPage({ onSignIn }) {
       </section>
 
       {/* ═══ HOW IT WORKS ═══ */}
-      <section style={{ padding: "96px 5%", background: "var(--surface)", borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)" }}>
+      <section id="how-it-works" style={{ padding: "96px 5%", background: "var(--surface)", borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)", scrollMarginTop: 80 }}>
         <div style={{ width: "88%", maxWidth: 1200, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 56 }}>
             <h2 style={{ fontFamily: "var(--font-display)", fontSize: 36, fontWeight: 700, marginBottom: 12, letterSpacing: "-0.02em" }}>
@@ -159,7 +159,7 @@ export default function LandingPage({ onSignIn }) {
       </section>
 
       {/* ═══ PRICING ═══ */}
-      <section style={{ padding: "96px 5%" }}>
+      <section id="pricing" style={{ padding: "96px 5%", scrollMarginTop: 80 }}>
         <div style={{ width: "88%", maxWidth: 1200, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 48 }}>
             <h2 style={{ fontFamily: "var(--font-display)", fontSize: 36, fontWeight: 700, marginBottom: 12, letterSpacing: "-0.02em" }}>
@@ -196,7 +196,7 @@ export default function LandingPage({ onSignIn }) {
       </section>
 
       {/* ═══ CTA — with background image ═══ */}
-      <section style={{ padding: "120px 5%", textAlign: "center", position: "relative", overflow: "hidden" }}>
+      <section id="cta" style={{ padding: "120px 5%", textAlign: "center", position: "relative", overflow: "hidden", scrollMarginTop: 80 }}>
         <div style={{ position: "absolute", inset: 0 }}>
           <img src={img.cta} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(0.3)" }} loading="lazy" />
         </div>

@@ -33,7 +33,7 @@ export default function App() {
   const [showTokenPurchase, setShowTokenPurchase] = useState(false);
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", localStorage.getItem("dt_theme") || "dark");
+    document.documentElement.setAttribute("data-theme", localStorage.getItem("dt_theme") || "light");
     init();
   }, []);
 

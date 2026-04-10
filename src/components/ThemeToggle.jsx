@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState(() => localStorage.getItem("dt_theme") || "dark");
+  const [theme, setTheme] = useState(() => localStorage.getItem("dt_theme") || "light");
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
